@@ -16,6 +16,9 @@ Prepare. Execute. Pass.
   chapter selection and a session history.
 - **Analytics** — overall preparation, subject-wise completion, stage completion, daily consistency
   and the remaining syllabus. Everything derives from real ticks; nothing is inflated.
+- **T-minus** (`tminus.html`) — a full-screen wall display for a tablet left on: countdown to the next
+  paper, live clock, the headline figures and today's routine on one screen, no scrolling. It is
+  read-only: it follows ticks made in the dashboard and never writes study progress.
 
 ## Notes
 
@@ -23,6 +26,10 @@ Prepare. Execute. Pass.
   under the key `operation-pass:v1`, so it survives reloads on the same device and browser.
 - Clearing site data, using a different browser or a private window starts from zero.
 - Settings (gear icon) can export a JSON backup or reset all progress.
+- The T-minus page reads the same `localStorage`, so a tablet shows the progress saved in that
+  tablet's browser. Open the dashboard in another tab of the same browser and it updates live.
+- T-minus remembers one thing of its own, the keep-awake preference, under
+  `operation-pass:tminus-prefs`. Nothing else on that page is stored.
 
 ## Files
 
@@ -34,3 +41,6 @@ Prepare. Execute. Pass.
 | `app.js` | State, storage, derived figures |
 | `render.js` | View rendering |
 | `ui.js` | Events, modals, timer engine |
+| `tminus.html` | Wall-display shell (countdown, clock, stats, routine) |
+| `tminus.css` | Wall-display layout, landscape and portrait |
+| `tminus.js` | Wall-display rendering, keep-awake, anti-burn-in drift |

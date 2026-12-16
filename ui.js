@@ -110,6 +110,9 @@ function openSettings() {
     '<div class="setting-row"><div class="s-copy"><strong>Reset progress</strong>' +
     "<span>Clears every tick, custom task and timer session. The plan stays.</span></div>" +
     '<button class="btn btn-danger" type="button" data-action="reset-progress">Reset</button></div>' +
+    '<div class="setting-row"><div class="s-copy"><strong>T-minus wall display</strong>' +
+    "<span>An always-on page for a tablet: countdown, clock, overall stats and today's routine.</span></div>" +
+    '<a class="btn" href="tminus.html" target="_blank" rel="noopener">Open</a></div>' +
     '<div class="setting-row"><div class="s-copy"><strong>Session</strong><span>2026–27 · all exams 10:00 AM – 12:00 Noon</span></div></div>',
     '<button class="btn btn-primary" type="button" data-action="close-modal">Done</button>'
   );

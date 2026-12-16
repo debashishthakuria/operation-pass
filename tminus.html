@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#101114" />
+<title>OPERATION PASS — T-minus</title>
+<meta name="description" content="OPERATION PASS T-minus: always-on countdown and daily routine display for a tablet." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23101114'/%3E%3Cpath d='M10 24V8h6a5 5 0 0 1 0 10h-6' stroke='%23C5F36B' stroke-width='3' fill='none'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="tminus.css" />
+</head>
+<body>
+<div class="screen" id="screen">
+
+  <header class="tm-head">
+    <div class="tm-brand">
+      <span class="tm-mark" aria-hidden="true"></span>
+      <span class="tm-brand-name">OPERATION <em>PASS</em></span>
+      <span class="tm-brand-sep">/</span>
+      <span class="tm-brand-page">T–MINUS</span>
+    </div>
+
+    <div class="tm-controls">
+      <button class="tm-btn" id="wakeBtn" type="button" aria-pressed="false">
+        <span class="tm-dot" id="wakeDot" aria-hidden="true"></span>
+        <span id="wakeLabel">Keep screen awake</span>
+      </button>
+      <button class="tm-btn tm-btn-icon" id="fsBtn" type="button" aria-label="Toggle full screen" title="Full screen">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+      </button>
+      <a class="tm-btn tm-btn-link" href="index.html">Dashboard</a>
+    </div>
+  </header>
+
+  <section class="tm-countdown" aria-label="Countdown to the next examination">
+    <div class="cd-top">
+      <span class="cd-eyebrow" id="cdEyebrow">Next paper</span>
+      <span class="cd-when mono" id="cdWhen">—</span>
+    </div>
+    <div class="cd-main">
+      <div class="cd-grid">
+        <div class="cd-cell cd-cell-days">
+          <span class="cd-num mono" id="cdDays">0</span>
+          <span class="cd-label">days</span>
+        </div>
+        <div class="cd-cell">
+          <span class="cd-num mono" id="cdHours">00</span>
+          <span class="cd-label">hours</span>
+        </div>
+        <div class="cd-cell">
+          <span class="cd-num mono" id="cdMins">00</span>
+          <span class="cd-label">minutes</span>
+        </div>
+        <div class="cd-cell">
+          <span class="cd-num mono" id="cdSecs">00</span>
+          <span class="cd-label">seconds</span>
+        </div>
+      </div>
+      <div class="cd-paper-wrap">
+        <p class="cd-paper" id="cdPaper">—</p>
+        <p class="cd-paper-sub mono">10:00 AM – 12:00 Noon</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="tm-clock" aria-label="Current time">
+    <span class="clock-time mono" id="tmClock">--:--</span>
+    <span class="clock-date" id="tmDate">—</span>
+  </section>
+
+  <section class="tm-stats" id="tmStats" aria-label="Overall statistics">
+    <div class="stat">
+      <span class="stat-label">Syllabus</span>
+      <span class="stat-value mono" id="stSyllabus">0%</span>
+      <span class="stat-sub" id="stSyllabusSub">0 of 0 chapters</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Chapters</span>
+      <span class="stat-value mono" id="stChapters">0<i>/</i>0</span>
+      <span class="stat-sub" id="stChaptersSub">0 done, 0 pending</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Stage ticks</span>
+      <span class="stat-value mono" id="stStages">0<i>/</i>0<i>/</i>0</span>
+      <span class="stat-sub">learn · practise · revise</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Focus today</span>
+      <span class="stat-value mono" id="stFocus">0m</span>
+      <span class="stat-sub" id="stFocusSub">0 sessions</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Tasks today</span>
+      <span class="stat-value mono" id="stTasks">0<i>/</i>0</span>
+      <span class="stat-sub" id="stTasksSub">0 left</span>
+    </div>
+  </section>
+
+  <section class="tm-routine" id="routineArea" aria-label="Today's routine">
+    <header class="tm-routine-head">
+      <h1 class="routine-title">Today's routine</h1>
+      <div class="week" id="weekStrip" aria-hidden="true"></div>
+      <span class="routine-date" id="routineDate">—</span>
+    </header>
+    <div class="tm-blocks" id="routineBlocks"></div>
+    <p class="routine-empty" id="routineEmpty" hidden>No blocks scheduled today.</p>
+  </section>
+
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script src="tminus.js"></script>
+</body>
+</html>

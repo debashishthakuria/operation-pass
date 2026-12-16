@@ -114,6 +114,9 @@ a { color: var(--accent); }
 .rail-item:hover { color: var(--text); background: var(--surface); }
 .rail-item.is-active { color: var(--text); background: var(--surface); box-shadow: inset 2px 0 0 var(--accent); }
 .rail-item.is-active svg { stroke: var(--accent); }
+a.rail-item { text-decoration: none; }
+.rail-item-link { margin-top: auto; color: var(--dim); }
+.rail-item-link:hover { color: var(--text); }
 
 .main { padding: 36px 36px 96px; min-width: 0; }
 .view { display: none; max-width: 1120px; margin: 0 auto; }
@@ -544,9 +547,10 @@ select:focus, input:focus { outline: 2px solid rgba(197,243,107,.4); outline-off
     backdrop-filter: blur(10px);
   }
   .rail-item {
-    flex-direction: column; gap: 4px; padding: 8px 6px; flex: 1;
-    font-size: 9.5px; letter-spacing: 0.04em; align-items: center; text-align: center;
+    flex-direction: column; gap: 4px; padding: 8px 4px; flex: 1;
+    font-size: 9px; letter-spacing: 0.03em; align-items: center; text-align: center;
   }
+  .rail-item-link { margin-top: 0; }
   .rail-item.is-active { box-shadow: none; background: transparent; color: var(--accent); }
   .rail-item.is-active svg { stroke: var(--accent); }
   .main { padding: 22px 16px 96px; }
