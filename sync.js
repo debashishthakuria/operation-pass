@@ -102,6 +102,11 @@ function applyToApp() {
 
 /* ---------- push ---------- */
 function patchFor(keys) {
+  /* a key this device holds but has never stamped (a plan migration, a task
+     added before linking) gets stamped now, so the other device takes it */
+  const at = nowMs();
+  keys.forEach(function (k) { if (!stamps[k]) stamps[k] = at; });
+  writeStamps();
   return core.patchFrom(leaves, stamps, keys);
 }
 
@@ -207,6 +212,7 @@ function mergeRemote(payload, firstLink) {
 
 async function attach() {
   detach();
+  const migrating = !!(window.app.state && window.app.state.planMigrated);
   setStatus("syncing", "Connecting");
   snapshotLocal();
   if (!readStamps()) {
@@ -244,6 +250,63 @@ async function attach() {
     console.error("sync listener failed", err);
     setStatus(navigator.onLine === false ? "offline" : "error", navigator.onLine === false ? "Offline, saving here" : "Sync error");
   });
+
+  /* A plan migration replaced the whole task list on this device. Push it as
+     the current truth once, so the cloud copy and the other device follow. */
+  await reconcilePush(migrating);
+  if (migrating && user) {
+    applying = true;
+    try {
+      window.app.state.planMigrated = false;
+      if (typeof window.saveState === "function") window.saveState();
+    } finally { applying = false; }
+  }
+}
+
+/* After a merge, anything this device holds that the cloud does not is
+   pushed up, and anything the cloud still has that this device no longer
+   has is tombstoned. This is what carries a locally migrated plan across. */
+async function reconcilePush(force) {
+  if (!user) return;
+  try {
+    const snap = await getDoc(stateRef());
+    const payload = docPayload(snap.exists() ? snap.data() : null);
+    /* a migrating device is the authority on its own plan: do not let the
+       cloud's older copy merge back in */
+    if (!force) {
+      const res = mergeRemote(payload, false);
+      if (res.changed) applyToApp();
+    }
+    const at = nowMs();
+    const keys = [];
+    /* stamps for keys this device no longer holds would block a clean merge */
+    Object.keys(stamps).forEach(function (k) {
+      if (k.indexOf("del:") === 0) return;
+      if (!(k in leaves)) delete stamps[k];
+    });
+    Object.keys(leaves).forEach(function (k) {
+      const remote = payload[k];
+      if (!force && remote && remote.v === JSON.stringify(leaves[k])) return;
+      stamps[k] = at;
+      keys.push(k);
+    });
+    Object.keys(payload).forEach(function (k) {
+      if (k in leaves || k.indexOf("del:") === 0) return;
+      const id = core.itemId(k);
+      if (!id) return;
+      const tomb = "del:" + id;
+      if (tomb in leaves) return;
+      leaves[tomb] = true;
+      stamps[tomb] = at;
+      keys.push(tomb);
+    });
+    if (keys.length) {
+      writeStamps();
+      await push(keys);
+    }
+  } catch (err) {
+    console.error("sync reconcile failed", err);
+  }
 }
 
 function detach() {
@@ -345,7 +408,11 @@ function init(opts) {
   snapshotLocal();
   const stored = readStamps();
   stamps = stored || core.stampAll(leaves, nowMs());
-  if (!stored) writeStamps();
+  /* stamps for keys this device no longer holds would block a clean merge */
+  Object.keys(stamps).forEach(function (k) {
+    if (k.indexOf("del:") !== 0 && !(k in leaves)) delete stamps[k];
+  });
+  writeStamps();
 
   onAuthStateChanged(auth, function (u) {
     user = u;

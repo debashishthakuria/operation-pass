@@ -143,6 +143,10 @@
       state.focus[k.slice(6)] = Number(leaves[k]) || 0;
     });
 
+    // device-local bookkeeping that must survive a merge
+    if (previous && previous.planVersion) state.planVersion = previous.planVersion;
+    if (previous && previous.planMigrated) state.planMigrated = true;
+
     // timer sessions, oldest first
     Object.keys(leaves).forEach(function (k) {
       if (k.indexOf("session:") !== 0) return;
