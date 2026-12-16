@@ -131,7 +131,6 @@ async function push(keys) {
     setStatus("ok", "Synced");
   } catch (err) {
     keys.forEach(function (k) { pendingKeys[k] = true; });
-    window.__syncErr = "push: " + (err && (err.code || err.message || err));
     setStatus(navigator.onLine === false ? "offline" : "error", navigator.onLine === false ? "Offline, saving here" : "Sync error");
     console.error("sync push failed", err);
     queueRetry();
@@ -317,7 +316,6 @@ async function reconcilePush(force) {
       await push(keys);
     }
   } catch (err) {
-    window.__syncErr = "reconcile: " + (err && (err.code || err.message || err));
     console.error("sync reconcile failed", err);
   }
 }
@@ -436,6 +434,10 @@ function init(opts) {
   getRedirectResult(auth).catch(function () { /* no redirect pending */ });
 
   window.addEventListener("online", function () { if (user) syncNow(); });
+  /* a tab left open all day can stop pushing; re-check when it comes forward */
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible" && user) syncNow();
+  });
   window.addEventListener("offline", function () { setStatus("offline", "Offline, saving here"); });
 
   paint();
@@ -450,16 +452,5 @@ window.OPSync = {
   settingsHtml: settingsHtml,
   paint: paint,
   info: function () { return { signedIn: !!user, email: user && user.email, status: status }; },
-  debugToken: async function () { return user ? await user.getIdToken() : null; },
-  debug: function () {
-    return {
-      leaves: Object.keys(leaves).length,
-      stamped: Object.keys(stamps).length,
-      tasks: Object.keys(leaves).filter(function (k) { return k.indexOf("task:") === 0 && k.slice(-5) === ":date"; }).length,
-      signedIn: !!user,
-      err: window.__syncErr || null,
-      status: status
-    };
-  },
-  debugReconcile: function () { return reconcilePush(true); }
+  debugToken: async function () { return user ? await user.getIdToken() : null; }
 };
