@@ -17,8 +17,28 @@ Prepare. Execute. Pass.
 - **Analytics** — overall preparation, subject-wise completion, stage completion, daily consistency
   and the remaining syllabus. Everything derives from real ticks; nothing is inflated.
 - **T-minus** (`tminus.html`) — a full-screen wall display for a tablet left on: countdown to the next
-  paper, live clock, the headline figures and today's routine on one screen, no scrolling. It is
-  read-only: it follows ticks made in the dashboard and never writes study progress.
+  paper, live clock, the headline figures and today's routine on one screen, no scrolling. You can tick
+  a task straight on it, and tap a subject's header to open its chapters and tick learn, practise or
+  revise. The dashboard follows those ticks, and so does the other device once sync is on.
+
+## Syncing between devices
+
+Progress saves in the browser first, so the app works with no network at all. Sign in with Google once
+on each device (Settings → Sync your phone and tablet) and they share one record through Cloud Firestore.
+
+- The browser copy stays the working copy. Every change is stamped and pushed as a small patch, so
+  two devices ticking different things both keep their ticks.
+- Offline, changes stay on the device and go up when the connection is back. Nothing is lost or counted
+  twice: timer sessions are keyed by their start time, and a day's focus minutes are never summed twice.
+- Deleting a task or chapter on one device deletes it on the other; it does not come back.
+- Signing out leaves everything on that device; the cloud copy stays for the other device.
+
+## The routine day runs 5 AM to 5 AM
+
+Studying after midnight belongs to the day that just ended: between 00:00 and 05:00 the dashboard and
+the T-minus page still show the previous day's tasks, focus total and percentage, marked "night". At
+5 AM the day rolls over. The exam countdown always uses the real date and the 10:00 AM paper time, and
+every clock time on the site is 12-hour with AM and PM.
 
 ## Notes
 
@@ -43,4 +63,6 @@ Prepare. Execute. Pass.
 | `ui.js` | Events, modals, timer engine |
 | `tminus.html` | Wall-display shell (countdown, clock, stats, routine) |
 | `tminus.css` | Wall-display layout, landscape and portrait |
-| `tminus.js` | Wall-display rendering, keep-awake, anti-burn-in drift |
+| `tminus.js` | Wall-display rendering, ticking, keep-awake, anti-burn-in drift |
+| `sync-core.js` | Pure sync logic: flatten, diff, stamp, merge, tombstones |
+| `sync.js` | Google sign-in and Cloud Firestore push/pull |

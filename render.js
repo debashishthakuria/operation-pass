@@ -16,15 +16,15 @@ function renderAll() {
 
 /* ---------- header ---------- */
 function renderHeader() {
-  $("#topDate").textContent = fmtLong(todayKey());
+  const day = todayKey();
+  $("#topDate").textContent = fmtLong(day) + (isNightSession() ? " · night" : "");
   tickClock();
 }
 
 function tickClock() {
   const el = $("#topClock");
   if (!el) return;
-  const d = new Date();
-  el.textContent = pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
+  el.textContent = fmtTime12(new Date(), true);
 }
 
 /* ---------- dashboard ---------- */
@@ -410,9 +410,13 @@ function renderTimer() {
   $("#sessionList").innerHTML = sessions.map(function (s) {
     const label = SUBJECT_BY_ID[s.subject] ? SUBJECT_BY_ID[s.subject].name : "Study";
     const chap = s.chapterTitle ? " · " + esc(s.chapterTitle) : "";
+    const when = s.at ? " · " + fmtTime12(new Date(s.at), false) : "";
     return '<li class="session"><span class="s-what">' + esc(label) + chap +
-      ' <span class="micro">' + fmtMedium(s.date) + "</span></span>" +
+      ' <span class="micro">' + fmtMedium(s.date) + when + "</span></span>" +
       '<span class="s-min">' + s.minutes + "m</span></li>";
   }).join("");
   $("#sessionEmpty").hidden = sessions.length > 0;
 }
+
+/* used by the sync layer to repaint after a change arrives from another device */
+window.renderAll = renderAll;

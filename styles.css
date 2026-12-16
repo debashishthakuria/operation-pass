@@ -583,3 +583,18 @@ select:focus, input:focus { outline: 2px solid rgba(197,243,107,.4); outline-off
   .timer-display { font-size: 58px; }
   .stage { font-size: 10.5px; padding: 5px 8px; }
 }
+
+/* ---------- sync badge ---------- */
+.sync-badge {
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--dim); white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.sync-badge::before {
+  content: ""; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--dim); flex: none;
+}
+.sync-badge[data-state="ok"] { color: var(--muted); }
+.sync-badge[data-state="ok"]::before { background: var(--accent); }
+.sync-badge[data-state="syncing"]::before { background: var(--warn); }
+.sync-badge[data-state="offline"]::before, .sync-badge[data-state="error"]::before { background: var(--warn); }

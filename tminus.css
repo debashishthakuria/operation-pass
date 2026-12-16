@@ -328,3 +328,90 @@ html, body {
 @media (prefers-reduced-motion: reduce) {
   .screen { transition: none; }
 }
+
+/* ---------- ticking from the wall display ---------- */
+.blk-head {
+  background: none; border: 0; padding: 0; margin: 0; width: 100%;
+  font: inherit; color: inherit; cursor: pointer; text-align: left;
+  align-items: baseline; gap: 8px;
+}
+.blk-head:hover .blk-name { color: var(--accent); }
+.blk-more {
+  font-family: var(--mono); font-size: clamp(8px, 1.05vh, 11px);
+  letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim);
+  flex: none; opacity: 0.85;
+}
+.blk-head:hover .blk-more { color: var(--accent); opacity: 1; }
+.blk-tasks li { display: block; }
+.blk-task {
+  display: flex; align-items: flex-start; gap: 10px;
+  width: 100%; text-align: left; cursor: pointer;
+  background: none; border: 0; border-radius: 4px;
+  padding: clamp(3px, 0.5vh, 7px) clamp(2px, 0.4vw, 6px);
+  margin: 0 -6px;
+  font: inherit; color: var(--text);
+  font-size: calc(var(--fit) * clamp(12px, 2vh, 21px));
+  line-height: 1.3;
+  transition: background .12s, color .12s;
+}
+.blk-task:hover { background: rgba(255, 255, 255, 0.045); }
+.blk-task:active { background: rgba(197, 243, 107, 0.1); }
+.blk-task .tick {
+  width: clamp(11px, 1.5vh, 16px); height: clamp(11px, 1.5vh, 16px);
+  flex: none; margin-top: 0.2em;
+  border: 1px solid var(--line-strong); border-radius: 2px;
+}
+.blk-task.is-done { color: var(--dim); }
+.blk-task.is-done .tick { background: var(--accent); border-color: var(--accent); }
+.blk-task:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- chapter stage sheet ---------- */
+.tm-sheet { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center; }
+.tm-sheet[hidden] { display: none; }
+.tm-sheet-backdrop { position: absolute; inset: 0; background: rgba(8, 9, 11, 0.72); }
+.tm-sheet-panel {
+  position: relative; width: min(720px, 100%);
+  max-height: 82vh; overflow: auto;
+  background: var(--surface); border: 1px solid var(--line-strong);
+  border-radius: 10px 10px 0 0;
+  padding: clamp(14px, 2.2vh, 24px);
+  box-shadow: 0 -18px 50px rgba(0, 0, 0, 0.45);
+}
+.tm-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.tm-sheet-head h2 { margin: 0; font-size: clamp(17px, 2.6vh, 26px); font-weight: 600; letter-spacing: -0.01em; }
+.tm-sheet-hint { margin: 4px 0 14px; color: var(--dim); font-size: clamp(10px, 1.5vh, 14px); }
+.tm-sheet-body { display: flex; flex-direction: column; gap: 8px; }
+.sheet-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: 5px;
+  padding: clamp(8px, 1.3vh, 14px) clamp(10px, 1.2vw, 16px);
+}
+.sheet-title { font-size: clamp(12px, 1.9vh, 18px); line-height: 1.3; min-width: 0; }
+.sheet-chips { display: flex; gap: 6px; flex: none; }
+.chip {
+  font-family: var(--mono); font-size: clamp(9px, 1.25vh, 12px);
+  letter-spacing: 0.08em; text-transform: uppercase;
+  padding: clamp(6px, 0.9vh, 9px) clamp(8px, 0.9vw, 12px);
+  border: 1px solid var(--line-strong); border-radius: 4px;
+  background: transparent; color: var(--dim); cursor: pointer;
+  transition: color .12s, border-color .12s, background .12s;
+}
+.chip:hover { color: var(--text); border-color: var(--dim); }
+.chip.is-on { color: var(--accent); border-color: rgba(197, 243, 107, 0.5); background: rgba(197, 243, 107, 0.08); }
+
+/* ---------- sync badge ---------- */
+.sync-badge {
+  font-family: var(--mono); font-size: clamp(9px, 1.2vh, 12px); letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--dim); white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 7px;
+}
+.sync-badge[hidden] { display: none; }
+.sync-badge::before {
+  content: ""; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--dim); flex: none;
+}
+.sync-badge[data-state="ok"] { color: var(--muted); }
+.sync-badge[data-state="ok"]::before { background: var(--accent); }
+.sync-badge[data-state="syncing"]::before,
+.sync-badge[data-state="offline"]::before,
+.sync-badge[data-state="error"]::before { background: var(--warn); }

@@ -75,8 +75,8 @@ function renderAll() {
 
 function renderClock() {
   const d = new Date();
-  $("#tmClock").textContent = pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
-  $("#tmDate").textContent = fmtLong(todayKey());
+  $("#tmClock").textContent = fmtTime12(d, true);
+  $("#tmDate").textContent = fmtLong(todayKey()) + (isNightSession(d) ? " · night" : "");
 }
 
 function renderCountdown() {
@@ -188,16 +188,79 @@ function renderRoutine() {
     const cls = "blk" + (done === g.items.length ? " is-done" : done > 0 ? " is-part" : "");
     const many = g.items.length > 6 ? " many" : "";
     return '<article class="' + cls + '">' +
-      '<div class="blk-head">' +
-      '<span class="blk-code">' + esc(s ? s.code : "GEN") + "</span>" +
-      '<span class="blk-name">' + esc(s ? s.name : "General") + "</span>" +
-      '<span class="blk-count">' + done + "/" + g.items.length + "</span>" +
-      "</div>" +
+      '<button class="blk-head" type="button" data-subject="' + esc(g.subject) + '" ' +
+        'aria-label="Tick chapter stages for ' + esc(s ? s.name : "this subject") + '">' +
+        '<span class="blk-code">' + esc(s ? s.code : "GEN") + "</span>" +
+        '<span class="blk-name">' + esc(s ? s.name : "General") + "</span>" +
+        '<span class="blk-count">' + done + "/" + g.items.length + "</span>" +
+        '<span class="blk-more">stages</span>' +
+      "</button>" +
       '<ul class="blk-tasks' + many + '">' + g.items.map(function (task) {
-        return '<li class="' + (task.done ? "is-done" : "") + '"><span class="tick"></span>' +
-          "<span>" + esc(task.text) + "</span></li>";
+        return '<li><button class="blk-task' + (task.done ? " is-done" : "") + '" type="button" ' +
+          'data-task="' + esc(task.id) + '" aria-pressed="' + (task.done ? "true" : "false") + '">' +
+          '<span class="tick"></span><span>' + esc(task.text) + "</span></button></li>";
       }).join("") + "</ul></article>";
   }).join("");
+}
+
+/* ---------- chapter stage sheet ---------- */
+function openSheet(subjectId) {
+  const sheet = $("#tmSheet");
+  const body = $("#tmSheetBody");
+  const s = SUBJECT_BY_ID[subjectId];
+  const list = (app.state.chapters[subjectId] || []);
+  $("#tmSheetTitle").textContent = s ? s.name : "Chapters";
+  body.innerHTML = list.length ? list.map(function (c) {
+    const chips = ["learn", "practice", "revise"].map(function (st) {
+      return '<button class="chip' + (c[st] ? " is-on" : "") + '" type="button" ' +
+        'data-chapter="' + esc(c.id) + '" data-stage="' + st + '" aria-pressed="' + (c[st] ? "true" : "false") + '">' +
+        (st === "practice" ? "practise" : st) + "</button>";
+    }).join("");
+    return '<div class="sheet-row"><span class="sheet-title">' + esc(c.title) + "</span>" +
+      '<span class="sheet-chips">' + chips + "</span></div>";
+  }).join("") : '<p class="routine-empty">No chapters in this subject yet.</p>';
+  sheet.dataset.subject = subjectId;
+  sheet.hidden = false;
+}
+
+function closeSheet() {
+  const sheet = $("#tmSheet");
+  if (sheet) sheet.hidden = true;
+}
+
+/* ---------- writing progress from the wall display ---------- */
+function toggleTask(id) {
+  const task = app.state.tasks.filter(function (t) { return t.id === id; })[0];
+  if (!task) return;
+  task.done = !task.done;
+  saveState();
+  renderAll();
+}
+
+function toggleStage(subjectId, chapterId, stage) {
+  const list = app.state.chapters[subjectId] || [];
+  const ch = list.filter(function (c) { return c.id === chapterId; })[0];
+  if (!ch || ["learn", "practice", "revise"].indexOf(stage) === -1) return;
+  ch[stage] = !ch[stage];
+  saveState();
+  renderAll();
+  if (!$("#tmSheet").hidden) openSheet(subjectId);
+}
+
+function onBlockClick(e) {
+  const taskBtn = e.target.closest("[data-task]");
+  if (taskBtn) { toggleTask(taskBtn.dataset.task); return; }
+  const head = e.target.closest("[data-subject]");
+  if (head) { openSheet(head.dataset.subject); return; }
+}
+
+function onSheetClick(e) {
+  if (e.target.closest("[data-close-sheet]")) { closeSheet(); return; }
+  const chip = e.target.closest("[data-chapter]");
+  if (chip) {
+    const sheet = $("#tmSheet");
+    toggleStage(sheet.dataset.subject, chip.dataset.chapter, chip.dataset.stage);
+  }
 }
 
 /* ---------- fit to screen, no scrolling ---------- */
@@ -319,6 +382,13 @@ function init() {
   $("#wakeBtn").addEventListener("click", toggleWake);
   $("#fsBtn").addEventListener("click", toggleFullscreen);
 
+  $("#routineBlocks").addEventListener("click", onBlockClick);
+  const sheet = $("#tmSheet");
+  if (sheet) {
+    sheet.addEventListener("click", onSheetClick);
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeSheet(); });
+  }
+
   window.addEventListener("resize", queueFit);
   window.addEventListener("orientationchange", function () { setTimeout(queueFit, 250); });
 
@@ -348,3 +418,6 @@ if (document.readyState === "loading") {
 } else {
   init();
 }
+
+/* the sync layer repaints through this after a change arrives from another device */
+window.renderAll = renderAll;

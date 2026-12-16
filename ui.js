@@ -104,6 +104,7 @@ function openSettings() {
     " tasks, " + app.state.sessions.length + " timer sessions" +
     (app.storageOk ? "" : " · browser storage is blocked, so nothing will survive a reload") +
     "</span></div></div>" +
+    '<div id="syncSlot">' + (window.OPSync ? window.OPSync.settingsHtml() : "") + "</div>" +
     '<div class="setting-row"><div class="s-copy"><strong>Export progress</strong>' +
     "<span>Download a JSON backup of everything you have ticked.</span></div>" +
     '<button class="btn" type="button" data-action="export-data">Export</button></div>' +
@@ -116,6 +117,7 @@ function openSettings() {
     '<div class="setting-row"><div class="s-copy"><strong>Session</strong><span>2026–27 · all exams 10:00 AM – 12:00 Noon</span></div></div>',
     '<button class="btn btn-primary" type="button" data-action="close-modal">Done</button>'
   );
+  if (window.OPSync) window.OPSync.paint();
 }
 
 function exportData() {
@@ -265,6 +267,9 @@ function onClick(e) {
     return;
   }
   if (action === "settings") { openSettings(); return; }
+  if (action === "sync-signin") { if (window.OPSync) window.OPSync.signIn(); return; }
+  if (action === "sync-signout") { if (window.OPSync) window.OPSync.signOut(); return; }
+  if (action === "sync-now") { if (window.OPSync) window.OPSync.syncNow(); return; }
   if (action === "export-data") { exportData(); return; }
   if (action === "reset-progress") {
     confirmModal("Reset all progress?", "Every tick, custom task and timer session is deleted. The 16–29 December plan is restored unchecked. This cannot be undone.", "Reset everything", function () {
@@ -419,6 +424,13 @@ function init() {
   resumeTimer();
   if (!app.storageOk) toast("Browser storage is blocked, so progress will not persist.");
 
+  /* a tick made on the T-minus page in another tab shows up here too */
+  window.addEventListener("storage", function (e) {
+    if (e.key !== STORE_KEY) return;
+    app.state = loadState();
+    renderAll();
+  });
+
   document.addEventListener("click", onClick);
   document.addEventListener("change", onChange);
   document.addEventListener("keydown", onKeydown);
@@ -430,6 +442,8 @@ function init() {
     const b = e.target.closest("[data-mode]");
     if (b) setMode(b.dataset.mode);
   });
+
+  if (window.OPSync) window.OPSync.init({ onChange: function () { renderAll(); } });
 
   setInterval(function () {
     tickClock();

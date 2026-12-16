@@ -24,6 +24,7 @@
     </div>
 
     <div class="tm-controls">
+      <span class="sync-badge" id="syncBadge" hidden></span>
       <button class="tm-btn" id="wakeBtn" type="button" aria-pressed="false">
         <span class="tm-dot" id="wakeDot" aria-hidden="true"></span>
         <span id="wakeLabel">Keep screen awake</span>
@@ -111,8 +112,27 @@
 
 </div>
 
+<div class="tm-sheet" id="tmSheet" hidden>
+  <div class="tm-sheet-backdrop" data-close-sheet></div>
+  <div class="tm-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="tmSheetTitle">
+    <div class="tm-sheet-head">
+      <h2 id="tmSheetTitle">Chapters</h2>
+      <button class="tm-btn" type="button" data-close-sheet>Close</button>
+    </div>
+    <p class="tm-sheet-hint">Tap learn, practise or revise to tick a stage.</p>
+    <div class="tm-sheet-body" id="tmSheetBody"></div>
+  </div>
+</div>
+
 <script src="data.js"></script>
 <script src="app.js"></script>
 <script src="tminus.js"></script>
+<script src="sync-core.js"></script>
+<script type="module">
+  import "./sync.js";
+  window.addEventListener("load", function () {
+    if (window.OPSync) window.OPSync.init({ onChange: function () { if (window.renderAll) window.renderAll(); } });
+  });
+</script>
 </body>
 </html>

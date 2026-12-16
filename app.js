@@ -19,7 +19,41 @@ function toKey(d) {
   return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
 }
 
-function todayKey() { return toKey(new Date()); }
+/* The routine day runs 5 AM to 5 AM: study after midnight still counts
+   as the day that just ended. The exam countdown uses real dates. */
+const DAY_START_HOUR = 5;
+
+function routineKey(date) {
+  const d = date || new Date();
+  const shifted = new Date(d.getTime());
+  if (d.getHours() < DAY_START_HOUR) shifted.setDate(shifted.getDate() - 1);
+  return toKey(shifted);
+}
+
+function todayKey() { return routineKey(new Date()); }
+
+/* True between midnight and 5 AM, when the routine day is the one before. */
+function isNightSession(date) {
+  const d = date || new Date();
+  return d.getHours() < DAY_START_HOUR;
+}
+
+/* Clock time in 12-hour form: 4:44 PM, or 4:44:09 PM with seconds. */
+function fmtTime12(date, withSeconds) {
+  const d = date || new Date();
+  let h = d.getHours();
+  const ampm = h >= 12 ? "PM" : "AM";
+  h = h % 12;
+  if (h === 0) h = 12;
+  return h + ":" + pad(d.getMinutes()) + (withSeconds ? ":" + pad(d.getSeconds()) : "") + " " + ampm;
+}
+
+/* "10:00 AM" for an hour of the day, used for exam windows. */
+function fmtHour12(h) {
+  const ampm = h >= 12 ? "PM" : "AM";
+  const hh = h % 12 === 0 ? 12 : h % 12;
+  return hh + ":00 " + ampm;
+}
 
 function fromKey(key) {
   const p = String(key).split("-").map(Number);
@@ -170,6 +204,8 @@ function saveState() {
   } catch (err) {
     app.storageOk = false;
   }
+  /* cloud sync (sync.js) picks the change up from here */
+  if (window.OPSync) window.OPSync.localChanged();
 }
 
 function resetState() {
@@ -224,7 +260,7 @@ function taskStats(dateKey) {
 
 /* Sorted exams with status relative to the real local date. */
 function examRows() {
-  const today = todayKey();
+  const today = toKey(new Date());
   return EXAMS.slice()
     .sort(function (a, b) { return a.date < b.date ? -1 : 1; })
     .map(function (e) {
@@ -300,3 +336,11 @@ function motivationLine() {
   }
   return MOTIVATION[MOTIVATION.length - 1].line;
 }
+
+/* ---------- names the sync layer uses (sync.js runs as a module) ---------- */
+window.app = app;
+window.saveState = saveState;
+window.todayKey = todayKey;
+window.routineKey = routineKey;
+window.fmtTime12 = fmtTime12;
+window.isNightSession = isNightSession;
