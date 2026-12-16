@@ -182,6 +182,9 @@ function renderRoutine() {
     index[task.subject].items.push(task);
   });
 
+  /* up to four subject cards sit on one row; more wrap onto a second */
+  blocks.style.setProperty("--cols", String(groups.length <= 4 ? groups.length : 3));
+
   blocks.innerHTML = groups.map(function (g) {
     const s = SUBJECT_BY_ID[g.subject];
     const done = g.items.filter(function (x) { return x.done; }).length;
