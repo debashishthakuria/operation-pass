@@ -40,6 +40,13 @@ the T-minus page still show the previous day's tasks, focus total and percentage
 5 AM the day rolls over. The exam countdown always uses the real date and the 10:00 AM paper time, and
 every clock time on the site is 12-hour with AM and PM.
 
+## Builds and caching
+
+Every asset URL carries the build id (`app.js?v=20261216-175320`), the page itself records it in
+`data-build`, and a service worker fetches from the network first. So a normal reload always picks up
+the current build, even straight after an update, and the app still opens with no connection from the
+service worker's cache. Before deploying, run `python3 stamp.py` to stamp the new build id.
+
 ## Notes
 
 - No login, no backend, no tracking. All progress is stored in this browser's `localStorage`
@@ -66,3 +73,6 @@ every clock time on the site is 12-hour with AM and PM.
 | `tminus.js` | Wall-display rendering, ticking, keep-awake, anti-burn-in drift |
 | `sync-core.js` | Pure sync logic: flatten, diff, stamp, merge, tombstones |
 | `sync.js` | Google sign-in and Cloud Firestore push/pull |
+| `sw.js` | Service worker: network-first, so a reload always gets the current build |
+| `build.json` | The deployed build id |
+| `stamp.py` | Stamps the build id into the HTML and the service worker before a deploy |
