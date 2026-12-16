@@ -277,6 +277,17 @@ async function reconcilePush(force) {
       const res = mergeRemote(payload, false);
       if (res.changed) applyToApp();
     }
+    /* If the two sides hold different sets of task ids, this device's plan was
+       replaced locally (a migration). Local wins, and the old ids are tombstoned. */
+    if (!force) {
+      const localIds = {}, remoteIds = {};
+      Object.keys(leaves).forEach(function (k) { const id = core.itemId(k); if (id && id.indexOf("task:") === 0) localIds[id] = true; });
+      Object.keys(payload).forEach(function (k) { const id = core.itemId(k); if (id && id.indexOf("task:") === 0) remoteIds[id] = true; });
+      const localOnly = Object.keys(localIds).filter(function (id) { return !remoteIds[id]; }).length;
+      const remoteOnly = Object.keys(remoteIds).filter(function (id) { return !localIds[id]; }).length;
+      if (localOnly > 2 && remoteOnly > 2) force = true;
+    }
+
     const at = nowMs();
     const keys = [];
     /* stamps for keys this device no longer holds would block a clean merge */
@@ -437,5 +448,15 @@ window.OPSync = {
   settingsHtml: settingsHtml,
   paint: paint,
   info: function () { return { signedIn: !!user, email: user && user.email, status: status }; },
-  debugToken: async function () { return user ? await user.getIdToken() : null; }
+  debugToken: async function () { return user ? await user.getIdToken() : null; },
+  debug: function () {
+    return {
+      leaves: Object.keys(leaves).length,
+      stamped: Object.keys(stamps).length,
+      tasks: Object.keys(leaves).filter(function (k) { return k.indexOf("task:") === 0 && k.slice(-5) === ":date"; }).length,
+      signedIn: !!user,
+      status: status
+    };
+  },
+  debugReconcile: function () { return reconcilePush(true); }
 };
