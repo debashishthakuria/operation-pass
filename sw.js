@@ -3,8 +3,9 @@
    Network first, so a normal reload always gets the current
    build; the cache is only there for when the connection is gone.
    ============================================================ */
-const BUILD = "20261216-175320";
-const CACHE = "op-shell-" + BUILD;
+const BUILD = "20261216-192726";
+const PREFIX = "op-shell-";
+const CACHE = PREFIX + BUILD;
 
 self.addEventListener("install", function () {
   self.skipWaiting();
@@ -12,8 +13,12 @@ self.addEventListener("install", function () {
 
 self.addEventListener("activate", function (event) {
   event.waitUntil((async function () {
+    /* Cache Storage is shared across the whole origin, so only ever delete
+       this app's own caches. The fitness tracker's cache lives here too. */
     const keys = await caches.keys();
-    await Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+    await Promise.all(keys.filter(function (k) {
+      return k.indexOf(PREFIX) === 0 && k !== CACHE;
+    }).map(function (k) { return caches.delete(k); }));
     await self.clients.claim();
   })());
 });
