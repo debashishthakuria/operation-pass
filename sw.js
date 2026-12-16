@@ -3,12 +3,25 @@
    Network first, so a normal reload always gets the current
    build; the cache is only there for when the connection is gone.
    ============================================================ */
-const BUILD = "20261216-192950";
+const BUILD = "20261216-193200";
 const PREFIX = "op-shell-";
 const CACHE = PREFIX + BUILD;
 
-self.addEventListener("install", function () {
-  self.skipWaiting();
+/* The shell is cached at install so a device that has just taken an
+   update still opens with no connection, without waiting for a second visit. */
+const SHELL = [
+  "./", "index.html", "tminus.html", "styles.css", "tminus.css",
+  "data.js", "app.js", "render.js", "ui.js", "tminus.js", "sync-core.js", "build.json"
+];
+
+self.addEventListener("install", function (event) {
+  event.waitUntil((async function () {
+    try {
+      const cache = await caches.open(CACHE);
+      await Promise.all(SHELL.map(function (u) { return cache.add(u).catch(function () {}); }));
+    } catch (err) { /* offline install: the fetch handler fills it later */ }
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener("activate", function (event) {
