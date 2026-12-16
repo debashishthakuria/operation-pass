@@ -554,6 +554,7 @@ select:focus, input:focus { outline: 2px solid rgba(197,243,107,.4); outline-off
   .topmeta { gap: 14px; }
   .hero { padding-bottom: 22px; }
   .eyebrow { display: block; }
+  .eyebrow > span { display: block; }
   .eyebrow .dot { display: none; }
   .subject-meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; }
   .hero-title { letter-spacing: -0.035em; }
