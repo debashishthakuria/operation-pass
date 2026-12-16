@@ -13,7 +13,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
-  doc, setDoc, getDoc, onSnapshot
+  doc, setDoc, getDoc, getDocFromServer, onSnapshot
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -46,6 +46,7 @@ let applying = false;
 let status = { kind: "off", text: "Not synced", at: null };
 let pendingSince = null;
 let lastServerAt = null;
+let lastPushAt = 0;
 let watchdog = null;
 let onChange = function () {};
 let started = false;
@@ -96,6 +97,19 @@ function confirmServer() {
   pendingSince = null;
   lastServerAt = nowMs();
   setStatus("ok", "Synced");
+}
+
+/* Ask the server itself whether it has the write we just sent. Every push
+   stamps the document with the moment it was made, so a server copy that is
+   at least that new proves the write landed. */
+async function confirmWithServer(sentAt) {
+  if (!user || !sentAt) return false;
+  try {
+    const snap = await getDocFromServer(stateRef());
+    const data = snap.exists() ? snap.data() : null;
+    if (data && Number(data.updated) >= sentAt) { confirmServer(); return true; }
+  } catch (err) { /* offline or unreachable: stay honest and keep waiting */ }
+  return false;
 }
 
 function pendingSeconds() {
@@ -161,10 +175,13 @@ async function push(keys) {
   if (!Object.keys(patch).length) return;
   pushing = true;
   try {
-    await setDoc(stateRef(), { v: 1, s: patch, updated: nowMs() }, { merge: true });
+    const sentAt = nowMs();
+    await setDoc(stateRef(), { v: 1, s: patch, updated: sentAt }, { merge: true });
     /* the SDK resolves once the write is in the local queue, not when the
-       server has it; the snapshot listener is what confirms it */
+       server has it: confirm against the server before saying Synced */
+    lastPushAt = sentAt;
     notePending();
+    confirmWithServer(sentAt);
   } catch (err) {
     keys.forEach(function (k) { pendingKeys[k] = true; });
     setStatus(navigator.onLine === false ? "offline" : "error", navigator.onLine === false ? "Offline, saving here" : "Sync error");
@@ -179,6 +196,8 @@ async function push(keys) {
 function localChanged() {
   if (applying || !started) return;
   if (!user) { snapshotLocal(); return; }
+  /* saved here already; the badge says so until the server confirms */
+  notePending();
   clearTimeout(timer);
   timer = setTimeout(function () {
     timer = null;
@@ -475,7 +494,9 @@ function init(opts) {
   });
   window.addEventListener("offline", function () { if (user) notePending(); });
   watchdog = setInterval(function () {
-    if (user && (status.kind === "pending" || status.kind === "offline")) paint();
+    if (!user || (status.kind !== "pending" && status.kind !== "offline")) return;
+    paint();
+    if (navigator.onLine !== false) confirmWithServer(lastPushAt);
   }, 5000);
 
   paint();
