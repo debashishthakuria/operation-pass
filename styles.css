@@ -598,3 +598,8 @@ select:focus, input:focus { outline: 2px solid rgba(197,243,107,.4); outline-off
 .sync-badge[data-state="ok"]::before { background: var(--accent); }
 .sync-badge[data-state="syncing"]::before { background: var(--warn); }
 .sync-badge[data-state="offline"]::before, .sync-badge[data-state="error"]::before { background: var(--warn); }
+
+/* ---------- task chips: carried over, optional ---------- */
+.chip-carried { color: var(--muted); border-color: var(--line-strong); }
+.chip-opt { color: var(--dim); border-color: var(--line); font-style: italic; }
+.mission-optional { font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; color: var(--dim); }

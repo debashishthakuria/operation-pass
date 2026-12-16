@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-build="20261216-193200">
+<html lang="en" data-build="20261217-0101">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=20261216-193200" />
+<link rel="stylesheet" href="styles.css?v=20261217-0101" />
 <script>
 /* always load the current build: if the deployed stamp is newer than the
    one baked into this page, fetch the page again once. */
@@ -145,6 +145,7 @@ if ("serviceWorker" in navigator) {
             <div class="mstat"><span class="mono" id="missionPct">0%</span><span class="mstat-label">Complete</span></div>
           </div>
           <div class="bar bar-thick"><i id="missionBar"></i></div>
+          <p class="mission-optional" id="missionOptional" hidden></p>
           <ul class="mission-list" id="missionList"></ul>
           <p class="empty-note" id="missionEmpty" hidden>Nothing scheduled for today. Add a task from the daily plan.</p>
           <button class="link-btn" type="button" data-view="plan">Open daily plan →</button>
@@ -302,11 +303,11 @@ if ("serviceWorker" in navigator) {
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="data.js?v=20261216-193200"></script>
-<script src="app.js?v=20261216-193200"></script>
-<script src="render.js?v=20261216-193200"></script>
-<script src="ui.js?v=20261216-193200"></script>
-<script src="sync-core.js?v=20261216-193200"></script>
-<script type="module" src="sync.js?v=20261216-193200"></script>
+<script src="data.js?v=20261217-0101"></script>
+<script src="app.js?v=20261217-0101"></script>
+<script src="render.js?v=20261217-0101"></script>
+<script src="ui.js?v=20261217-0101"></script>
+<script src="sync-core.js?v=20261217-0101"></script>
+<script type="module" src="sync.js?v=20261217-0101"></script>
 </body>
 </html>

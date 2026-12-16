@@ -69,6 +69,11 @@ function renderDashboard() {
   $("#missionLeft").textContent = t.left;
   $("#missionPct").textContent = t.pct + "%";
   $("#missionBar").style.width = t.pct + "%";
+  const missionOpt = document.getElementById("missionOptional");
+  if (missionOpt) {
+    missionOpt.textContent = t.optTotal ? t.optDone + " of " + t.optTotal + " optional" : "";
+    missionOpt.hidden = !t.optTotal;
+  }
 
   const list = $("#missionList");
   if (!t.total) {
@@ -83,7 +88,7 @@ function renderDashboard() {
         'data-action="toggle-task" data-id="' + task.id + '" aria-pressed="' + task.done + '" ' +
         'aria-label="' + (task.done ? "Mark not done: " : "Mark done: ") + esc(task.text) + '"></button>' +
         '<span class="mi-subject">' + esc(s ? s.code : "—") + "</span>" +
-        '<span class="mi-text">' + esc(task.text) + "</span></li>";
+        '<span class="mi-text">' + esc(task.text) + taskFlags(task) + "</span></li>";
     }).join("");
   }
 
@@ -221,13 +226,22 @@ function renderDayRail() {
   }).join("");
 }
 
+/* "from 16 Dec" on work the fever day pushed forward, "optional" on the
+   night reading, which does not count towards the day's percentage. */
+function taskFlags(task) {
+  let out = "";
+  if (task.carried) out += ' <span class="chip chip-carried">from ' + esc(fmtShort(task.carried)) + "</span>";
+  if (task.optional) out += ' <span class="chip chip-opt">optional</span>';
+  return out;
+}
+
 function taskRow(task) {
   return '<div class="task' + (task.done ? " is-done" : "") + '">' +
     '<button class="check' + (task.done ? " is-on" : "") + '" type="button" data-action="toggle-task" ' +
     'data-id="' + task.id + '" aria-pressed="' + task.done + '" aria-label="' +
     (task.done ? "Mark not done: " : "Mark done: ") + esc(task.text) + '"></button>' +
     '<span class="task-text">' + esc(task.text) +
-    (task.postponed ? ' <span class="chip chip-post">postponed</span>' : "") + "</span>" +
+    (task.postponed ? ' <span class="chip chip-post">postponed</span>' : "") + taskFlags(task) + "</span>" +
     '<span class="task-tools">' +
     '<button class="mini-btn" type="button" data-action="postpone-task" data-id="' + task.id + '" title="Move to next day" aria-label="Postpone to next day">' +
     '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>' +

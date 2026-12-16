@@ -9,7 +9,7 @@
   "use strict";
 
   const CH_FIELDS = ["title", "learn", "practice", "revise"];
-  const TASK_FIELDS = ["date", "subject", "text", "done", "postponed"];
+  const TASK_FIELDS = ["date", "subject", "text", "done", "postponed", "carried", "optional"];
 
   function clone(v) {
     return v === undefined ? v : JSON.parse(JSON.stringify(v));
@@ -38,6 +38,8 @@
       out["task:" + t.id + ":text"] = String(t.text || "");
       out["task:" + t.id + ":done"] = !!t.done;
       out["task:" + t.id + ":postponed"] = !!t.postponed;
+      out["task:" + t.id + ":carried"] = String(t.carried || "");
+      out["task:" + t.id + ":optional"] = !!t.optional;
     });
 
     const focus = (state && state.focus) || {};
@@ -122,13 +124,13 @@
     taskIds.forEach(function (id) {
       const base = "task:" + id;
       if (dead[base]) return;
-      const row = { id: id, date: "", subject: "math", text: "", done: false, postponed: false };
+      const row = { id: id, date: "", subject: "math", text: "", done: false, postponed: false, carried: "", optional: false };
       let any = false;
       TASK_FIELDS.forEach(function (f) {
         const k = base + ":" + f;
         if (k in leaves) {
           any = true;
-          if (f === "done" || f === "postponed") row[f] = !!leaves[k];
+          if (f === "done" || f === "postponed" || f === "optional") row[f] = !!leaves[k];
           else row[f] = String(leaves[k] == null ? "" : leaves[k]);
         }
       });

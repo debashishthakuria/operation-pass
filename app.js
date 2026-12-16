@@ -120,10 +120,17 @@ function defaultState() {
     });
   });
   const tasks = PLAN_TASKS.map(function (t, i) {
-    return { id: "t" + (i + 1), date: t[0], subject: t[1], text: t[2], done: false, postponed: false };
+    const flags = t[3] || {};
+    return {
+      id: "p" + PLAN_VERSION + "t" + (i + 1),
+      date: t[0], subject: t[1], text: t[2],
+      done: false, postponed: false,
+      carried: flags.carried || "", optional: !!flags.optional
+    };
   });
   return {
     version: 1,
+    planVersion: PLAN_VERSION,
     chapters: chapters,
     tasks: tasks,
     focus: {},
@@ -170,17 +177,39 @@ function normalize(raw) {
       subject: SUBJECT_BY_ID[t.subject] ? t.subject : "math",
       text: typeof t.text === "string" ? t.text : "Untitled task",
       done: !!t.done,
-      postponed: !!t.postponed
+      postponed: !!t.postponed,
+      carried: typeof t.carried === "string" ? t.carried : "",
+      optional: !!t.optional
     };
   });
 
   if (!TIMER_MODES[state.timer.mode]) state.timer.mode = "focus";
   if (typeof state.timer.remaining !== "number") state.timer.remaining = TIMER_MODES[state.timer.mode].seconds;
   if (!SUBJECT_BY_ID[state.timer.subject]) state.timer.subject = "math";
-  return state;
+  state.planVersion = Number(raw.planVersion) || 1;
+  return migratePlan(state);
 }
 
 /* ---------- persistence ---------- */
+/* The plan as it shipped before the 16 December fever day. If his saved copy
+   is still exactly this, untouched, it is safe to swap in the reworked week. */
+const OLD_PLAN_SIG = "2026-12-16|chem|Biomolecules\n2026-12-16|chem|d- and f-Block Elements\n2026-12-16|math|Matrices: types, operations, multiplication and transpose\n2026-12-16|phys|Ray Optics: mirror formula and refraction\n2026-12-17|chem|Chemical Kinetics\n2026-12-17|chem|Coordination Compounds\n2026-12-17|math|Determinants\n2026-12-17|math|Minors, cofactors and inverse of matrices\n2026-12-17|phys|Ray Optics: lenses and optical instruments\n2026-12-18|chem|Solutions\n2026-12-18|math|Application of Derivatives\n2026-12-18|math|Continuity and Differentiability\n2026-12-18|phys|Semiconductor Electronics\n2026-12-19|chem|Basic organic chemistry\n2026-12-19|chem|Chemical Kinetics revision\n2026-12-19|chem|Electrochemistry\n2026-12-19|math|Application of Derivatives practice\n2026-12-19|math|Vectors and 3D Geometry\n2026-12-19|phys|Atoms and Nuclei\n2026-12-19|phys|Dual Nature\n2026-12-20|chem|Coordination Compounds revision\n2026-12-20|chem|Organic chemistry: important reactions\n2026-12-20|chem|d- and f-Block revision\n2026-12-20|math|Integrals: basic formulas\n2026-12-20|math|Linear Programming\n2026-12-20|math|Probability\n2026-12-20|phys|Current Electricity\n2026-12-20|phys|Electromagnetic Waves\n2026-12-21|eng|Grammar\n2026-12-21|eng|One practice paper\n2026-12-21|eng|Prescribed poetry\n2026-12-21|eng|Prescribed prose chapters\n2026-12-21|eng|Reading comprehension\n2026-12-21|eng|Writing section\n2026-12-22|math|Application of Integrals\n2026-12-22|math|Differential Equations\n2026-12-22|math|Integrals\n2026-12-23|chem|Chemical Kinetics numericals\n2026-12-23|chem|Electrochemistry\n2026-12-23|chem|Solutions revision\n2026-12-24|alteng|Read all prescribed prose chapters\n2026-12-25|alteng|Conversational comprehension\n2026-12-25|alteng|Essay writing\n2026-12-25|alteng|Grammar: Common Errors\n2026-12-25|alteng|Grammar: Question Tags\n2026-12-25|alteng|Poetry: Because I Could Not Stop for Death\n2026-12-25|alteng|Poetry: Night of the Scorpion\n2026-12-25|alteng|Poetry: Ozymandias of Egypt\n2026-12-25|alteng|Poetry: Strange Meeting\n2026-12-25|alteng|Poetry: The Lake Isle of Innisfree\n2026-12-25|alteng|Poetry: The Solitude of Alexander Selkirk\n2026-12-25|alteng|Prose: A Cup of Tea\n2026-12-25|alteng|Prose: Bina Kutir\n2026-12-25|alteng|Prose: The Martyr's Corner\n2026-12-25|alteng|Prose: The Verger\n2026-12-25|alteng|Prose: The Voyage\n2026-12-26|cs|Start Computer Science preparation\n2026-12-27|cs|Complete CS syllabus\n2026-12-27|cs|Definitions and theory\n2026-12-27|cs|One practice paper\n2026-12-27|cs|Output-based questions\n2026-12-27|cs|Programming\n2026-12-27|cs|SQL / programming exercises\n2026-12-28|phys|Current Electricity\n2026-12-28|phys|Electrostatics\n2026-12-28|phys|Important formulas\n2026-12-29|phys|Atoms and Nuclei\n2026-12-29|phys|Current Electricity\n2026-12-29|phys|Dual Nature\n2026-12-29|phys|EMI and AC\n2026-12-29|phys|Electromagnetic Waves\n2026-12-29|phys|Electrostatics\n2026-12-29|phys|Magnetism\n2026-12-29|phys|Ray Optics\n2026-12-29|phys|Semiconductor Electronics\n2026-12-29|phys|Wave Optics";
+
+function planSignature(tasks) {
+  return tasks.map(function (t) { return t.date + "|" + t.subject + "|" + t.text; }).sort().join("\n");
+}
+
+function migratePlan(state) {
+  if (state.planVersion === PLAN_VERSION) return state;
+  const untouched = state.tasks.every(function (t) { return !t.done && !t.postponed; });
+  if (untouched && planSignature(state.tasks) === OLD_PLAN_SIG) {
+    state.tasks = defaultState().tasks;
+    state.planMigrated = true;
+  }
+  state.planVersion = PLAN_VERSION;
+  return state;
+}
+
 function loadState() {
   let raw = null;
   try {
@@ -252,10 +281,19 @@ function tasksOn(dateKey) {
   return app.state.tasks.filter(function (t) { return t.date === dateKey; });
 }
 
+/* Optional items (the night reading) are listed and tickable but kept out
+   of the day's percentage, so they never drag the day down. */
 function taskStats(dateKey) {
   const list = tasksOn(dateKey);
-  const done = list.filter(function (t) { return t.done; }).length;
-  return { total: list.length, done: done, left: list.length - done, pct: pct(done, list.length), list: list };
+  const core = list.filter(function (t) { return !t.optional; });
+  const done = core.filter(function (t) { return t.done; }).length;
+  const optTotal = list.length - core.length;
+  const optDone = list.filter(function (t) { return t.optional && t.done; }).length;
+  return {
+    total: core.length, done: done, left: core.length - done,
+    pct: pct(done, core.length), list: list,
+    optTotal: optTotal, optDone: optDone
+  };
 }
 
 /* Sorted exams with status relative to the real local date. */

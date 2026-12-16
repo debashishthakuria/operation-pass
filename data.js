@@ -150,39 +150,43 @@ SUBJECTS.forEach(function (s) { SUBJECT_BY_ID[s.id] = s; });
 
 /* The initial preparation plan, 16 – 29 December.
    Tuple: [date, subjectId, task] */
+const PLAN_VERSION = 2;
+
 const PLAN_TASKS = [
   ["2026-12-16", "math", "Matrices: types, operations, multiplication and transpose"],
   ["2026-12-16", "chem", "Biomolecules"],
   ["2026-12-16", "chem", "d- and f-Block Elements"],
   ["2026-12-16", "phys", "Ray Optics: mirror formula and refraction"],
 
-  ["2026-12-17", "math", "Determinants"],
-  ["2026-12-17", "math", "Minors, cofactors and inverse of matrices"],
+  ["2026-12-17", "math", "Matrices: types, operations, multiplication and transpose", { carried: "2026-12-16" }],
+  ["2026-12-17", "chem", "Biomolecules", { carried: "2026-12-16" }],
   ["2026-12-17", "chem", "Coordination Compounds"],
-  ["2026-12-17", "chem", "Chemical Kinetics"],
-  ["2026-12-17", "phys", "Ray Optics: lenses and optical instruments"],
+  ["2026-12-17", "phys", "Ray Optics: mirror formula and refraction", { carried: "2026-12-16" }],
+  ["2026-12-17", "eng", "Prescribed prose: 30 to 40 minutes", { optional: true }],
 
-  ["2026-12-18", "math", "Continuity and Differentiability"],
-  ["2026-12-18", "math", "Application of Derivatives"],
+  ["2026-12-18", "math", "Determinants"],
+  ["2026-12-18", "math", "Minors, cofactors and inverse of matrices"],
+  ["2026-12-18", "chem", "Chemical Kinetics", { carried: "2026-12-16" }],
   ["2026-12-18", "chem", "Solutions"],
-  ["2026-12-18", "phys", "Semiconductor Electronics"],
+  ["2026-12-18", "phys", "Ray Optics: lenses and optical instruments"],
+  ["2026-12-18", "eng", "Prescribed prose: 30 to 40 minutes", { optional: true }],
 
-  ["2026-12-19", "math", "Application of Derivatives practice"],
-  ["2026-12-19", "math", "Vectors and 3D Geometry"],
-  ["2026-12-19", "chem", "Chemical Kinetics revision"],
+  ["2026-12-19", "math", "Continuity and Differentiability"],
+  ["2026-12-19", "math", "Application of Derivatives, formulas first"],
+  ["2026-12-19", "chem", "d- and f-Block Elements", { carried: "2026-12-16" }],
   ["2026-12-19", "chem", "Electrochemistry"],
-  ["2026-12-19", "chem", "Basic organic chemistry"],
-  ["2026-12-19", "phys", "Dual Nature"],
-  ["2026-12-19", "phys", "Atoms and Nuclei"],
+  ["2026-12-19", "phys", "Semiconductor Electronics"],
+  ["2026-12-19", "eng", "Prescribed poetry: 30 to 40 minutes", { optional: true }],
 
   ["2026-12-20", "math", "Linear Programming"],
   ["2026-12-20", "math", "Probability"],
-  ["2026-12-20", "math", "Integrals: basic formulas"],
-  ["2026-12-20", "chem", "Coordination Compounds revision"],
-  ["2026-12-20", "chem", "d- and f-Block revision"],
-  ["2026-12-20", "chem", "Organic chemistry: important reactions"],
-  ["2026-12-20", "phys", "Electromagnetic Waves"],
-  ["2026-12-20", "phys", "Current Electricity"],
+  ["2026-12-20", "math", "Vectors and 3D Geometry, formulas first"],
+  ["2026-12-20", "chem", "Basic organic chemistry"],
+  ["2026-12-20", "chem", "Important organic reactions"],
+  ["2026-12-20", "chem", "Quick revision: Coordination Compounds and d- and f-Block"],
+  ["2026-12-20", "phys", "Dual Nature of Matter"],
+  ["2026-12-20", "phys", "Atoms and Nuclei"],
+  ["2026-12-20", "eng", "Writing skills and grammar: 30 to 40 minutes", { optional: true }],
 
   ["2026-12-21", "eng", "Prescribed prose chapters"],
   ["2026-12-21", "eng", "Prescribed poetry"],
@@ -192,8 +196,9 @@ const PLAN_TASKS = [
   ["2026-12-21", "eng", "One practice paper"],
 
   ["2026-12-22", "math", "Integrals"],
-  ["2026-12-22", "math", "Application of Integrals"],
+  ["2026-12-22", "math", "Applications of Integrals"],
   ["2026-12-22", "math", "Differential Equations"],
+  ["2026-12-22", "math", "30 minute revision: Matrices and Determinants"],
 
   ["2026-12-23", "chem", "Electrochemistry"],
   ["2026-12-23", "chem", "Solutions revision"],
