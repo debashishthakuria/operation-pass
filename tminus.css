@@ -412,6 +412,7 @@ html, body {
 }
 .sync-badge[data-state="ok"] { color: var(--muted); }
 .sync-badge[data-state="ok"]::before { background: var(--accent); }
+.sync-badge[data-state="pending"]::before,
 .sync-badge[data-state="syncing"]::before,
 .sync-badge[data-state="offline"]::before,
 .sync-badge[data-state="error"]::before { background: var(--warn); }

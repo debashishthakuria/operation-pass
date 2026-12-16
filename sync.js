@@ -44,6 +44,9 @@ let timer = null;
 let pushing = false;
 let applying = false;
 let status = { kind: "off", text: "Not synced", at: null };
+let pendingSince = null;
+let lastServerAt = null;
+let watchdog = null;
 let onChange = function () {};
 let started = false;
 let retryTimer = null;
@@ -79,6 +82,37 @@ function stateRef() {
 function setStatus(kind, text) {
   status = { kind: kind, text: text, at: nowMs() };
   paint();
+}
+
+/* A write is only real once the server acknowledges it. Until then the badge
+   says so, however long it takes. */
+function notePending() {
+  if (!pendingSince) pendingSince = nowMs();
+  const offline = navigator.onLine === false;
+  setStatus(offline ? "offline" : "pending", offline ? "Offline, saving here" : "Saving");
+}
+
+function confirmServer() {
+  pendingSince = null;
+  lastServerAt = nowMs();
+  setStatus("ok", "Synced");
+}
+
+function pendingSeconds() {
+  return pendingSince ? Math.round((nowMs() - pendingSince) / 1000) : 0;
+}
+
+function statusLine() {
+  if (!user) return "Local only";
+  if (status.kind === "pending" || status.kind === "offline") {
+    if (status.kind === "offline") return "Offline, saving here";
+    const secs = pendingSeconds();
+    if (secs >= 120) return "Not reaching the server, " + Math.round(secs / 60) + " min";
+    if (secs >= 20) return "Not reaching the server, " + secs + "s";
+    return "Saving";
+  }
+  if (status.kind === "ok") return "Synced " + whenText(lastServerAt || status.at);
+  return status.text;
 }
 
 /* ---------- the page hooks ---------- */
@@ -128,7 +162,9 @@ async function push(keys) {
   pushing = true;
   try {
     await setDoc(stateRef(), { v: 1, s: patch, updated: nowMs() }, { merge: true });
-    setStatus("ok", "Synced");
+    /* the SDK resolves once the write is in the local queue, not when the
+       server has it; the snapshot listener is what confirms it */
+    notePending();
   } catch (err) {
     keys.forEach(function (k) { pendingKeys[k] = true; });
     setStatus(navigator.onLine === false ? "offline" : "error", navigator.onLine === false ? "Offline, saving here" : "Sync error");
@@ -229,7 +265,7 @@ async function attach() {
       applyToApp();
       markLinked();
       await push(Object.keys(leaves));
-      if (!Object.keys(payload).length) setStatus("ok", "Synced");
+      notePending();
     } catch (err) {
       setStatus(navigator.onLine === false ? "offline" : "error", navigator.onLine === false ? "Offline, saving here" : "Could not reach the cloud");
       console.error("sync first link failed", err);
@@ -239,13 +275,14 @@ async function attach() {
   }
 
   unsubDoc = onSnapshot(stateRef(), function (snap) {
+    const stillLocal = !!(snap.metadata && snap.metadata.hasPendingWrites);
+    if (stillLocal) notePending();
+    else confirmServer();
     if (pushing) return;
     const payload = docPayload(snap.exists() ? snap.data() : null);
     const res = mergeRemote(payload, false);
     if (res.changed) applyToApp();
     if (res.heal && res.heal.length) push(res.heal);
-    if (res.changed || (res.heal && res.heal.length)) setStatus("ok", "Synced");
-    else if (status.kind !== "ok") setStatus("ok", "Synced");
   }, function (err) {
     console.error("sync listener failed", err);
     setStatus(navigator.onLine === false ? "offline" : "error", navigator.onLine === false ? "Offline, saving here" : "Sync error");
@@ -369,9 +406,7 @@ function whenText(ms) {
 
 function settingsHtml() {
   if (user) {
-    const line = status.kind === "ok"
-      ? "Synced " + whenText(status.at)
-      : status.text;
+    const line = statusLine();
     return '<div class="setting-row"><div class="s-copy"><strong>Synced across your devices</strong>' +
       "<span>" + esc(user.email || "Signed in") + " · " + esc(line) + "</span></div>" +
       '<button class="btn" type="button" data-action="sync-now">Sync now</button></div>' +
@@ -390,7 +425,7 @@ function paint() {
   const badge = document.getElementById("syncBadge");
   if (badge) {
     const on = !!user;
-    badge.textContent = on ? (status.kind === "ok" ? "Synced" : status.text) : "Local only";
+    badge.textContent = on ? statusLine() : "Local only";
     badge.dataset.state = on ? status.kind : "off";
     badge.hidden = false;
   }
@@ -404,7 +439,7 @@ async function syncNow() {
     const res = mergeRemote(docPayload(snap.exists() ? snap.data() : null), false);
     if (res.changed) applyToApp();
     await push(Object.keys(leaves));
-    setStatus("ok", "Synced");
+    notePending();
   } catch (err) {
     console.error(err);
     setStatus(navigator.onLine === false ? "offline" : "error", navigator.onLine === false ? "Offline, saving here" : "Sync error");
@@ -438,7 +473,10 @@ function init(opts) {
   document.addEventListener("visibilitychange", function () {
     if (document.visibilityState === "visible" && user) syncNow();
   });
-  window.addEventListener("offline", function () { setStatus("offline", "Offline, saving here"); });
+  window.addEventListener("offline", function () { if (user) notePending(); });
+  watchdog = setInterval(function () {
+    if (user && (status.kind === "pending" || status.kind === "offline")) paint();
+  }, 5000);
 
   paint();
 }

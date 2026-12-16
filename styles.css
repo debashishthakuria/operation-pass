@@ -596,6 +596,7 @@ select:focus, input:focus { outline: 2px solid rgba(197,243,107,.4); outline-off
 }
 .sync-badge[data-state="ok"] { color: var(--muted); }
 .sync-badge[data-state="ok"]::before { background: var(--accent); }
+.sync-badge[data-state="pending"]::before,
 .sync-badge[data-state="syncing"]::before { background: var(--warn); }
 .sync-badge[data-state="offline"]::before, .sync-badge[data-state="error"]::before { background: var(--warn); }
 
