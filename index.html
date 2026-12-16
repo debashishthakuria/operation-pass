@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-build="20261216-175148">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -10,7 +10,35 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css" />
+<link rel="stylesheet" href="styles.css?v=20261216-175148" />
+<script>
+/* always load the current build: if the deployed stamp is newer than the
+   one baked into this page, fetch the page again once. */
+(function () {
+  var here = document.documentElement.getAttribute("data-build") || "";
+  try {
+    fetch("build.json?_=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || !j.build || j.build === here) return;
+        var guard = "op-reloaded-" + j.build;
+        if (sessionStorage.getItem(guard)) return;
+        sessionStorage.setItem(guard, "1");
+        location.replace(location.pathname + "?b=" + encodeURIComponent(j.build));
+      })
+      .catch(function () {});
+  } catch (e) {}
+})();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" })
+      .then(function (r) { if (r && r.update) r.update(); })
+      .catch(function () {});
+  });
+}
+</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -274,11 +302,11 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="data.js"></script>
-<script src="app.js"></script>
-<script src="render.js"></script>
-<script src="ui.js"></script>
-<script src="sync-core.js"></script>
-<script type="module" src="sync.js"></script>
+<script src="data.js?v=20261216-175148"></script>
+<script src="app.js?v=20261216-175148"></script>
+<script src="render.js?v=20261216-175148"></script>
+<script src="ui.js?v=20261216-175148"></script>
+<script src="sync-core.js?v=20261216-175148"></script>
+<script type="module" src="sync.js?v=20261216-175148"></script>
 </body>
 </html>
