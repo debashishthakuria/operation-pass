@@ -3,7 +3,7 @@
    Network first, so a normal reload always gets the current
    build; the cache is only there for when the connection is gone.
    ============================================================ */
-const BUILD = "20261216-175148";
+const BUILD = "20261216-175320";
 const CACHE = "op-shell-" + BUILD;
 
 self.addEventListener("install", function () {
