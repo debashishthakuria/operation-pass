@@ -3,15 +3,16 @@
    Exam schedule, subjects, chapters, and the initial plan.
    ============================================================ */
 
-/* Examinations — the revisionary tests are 35 marks in 1 hour 30 minutes,
-   starting at 10:00 AM, so each paper runs 10:00 AM to 11:30 AM.
+/* Examinations. The college notice gives every paper the 10:00 AM to 12:00 Noon
+   slot; the revisionary paper itself is 35 marks in 1 hour 30 minutes.
    PCM-CS stream: English, Mathematics, Chemistry, Alternative English,
    Computer Science, Physics. */
 const EXAM_MARKS = 35;
 const EXAM_MINUTES = 90;
 const EXAM_START_H = 10;
 const EXAM_START_M = 0;
-const EXAM_TIME = "10:00 AM – 11:30 AM";
+const EXAM_END_H = 12;
+const EXAM_TIME = "10:00 AM – 12:00 Noon";
 const EXAM_LENGTH = "1 hr 30 min";
 const EXAM_PAPER = EXAM_MARKS + " marks · " + EXAM_LENGTH;
 
@@ -258,14 +259,14 @@ const DAY_NOTES = {
   "2026-12-16": "Day one. Start with Matrices: everything later builds on it.",
   "2026-12-18": "Start at 1 PM. 16 and 17 were lost to fever; this week takes only what a 35-mark paper asks.",
   "2026-12-21": "English only. Exam tomorrow, so nothing else today.",
-  "2026-12-22": "English exam 10–11:30. Mathematics resumes in the afternoon.",
-  "2026-12-23": "Mathematics exam 10–11:30. Chemistry in the afternoon.",
-  "2026-12-24": "Chemistry exam 10–11:30. Read Alternative English prose tonight.",
+  "2026-12-22": "English exam 10–12. Mathematics resumes in the afternoon.",
+  "2026-12-23": "Mathematics exam 10–12. Chemistry in the afternoon.",
+  "2026-12-24": "Chemistry exam 10–12. Read Alternative English prose tonight.",
   "2026-12-25": "Alternative English only. Exam tomorrow.",
-  "2026-12-26": "Alternative English exam 10–11:30. Computer Science starts after.",
+  "2026-12-26": "Alternative English exam 10–12. Computer Science starts after.",
   "2026-12-27": "Computer Science day. Whole syllabus in one sitting.",
-  "2026-12-28": "Computer Science exam 10–11:30. Physics after.",
-  "2026-12-29": "Physics exam 10–11:30. Last paper. Morning revision only."
+  "2026-12-28": "Computer Science exam 10–12. Physics after.",
+  "2026-12-29": "Physics exam 10–12. Last paper. Morning revision only."
 };
 
 const STAGES = [

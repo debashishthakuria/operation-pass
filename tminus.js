@@ -5,8 +5,7 @@
    ============================================================ */
 
 const PREF_KEY = "operation-pass:tminus-prefs";
-/* EXAM_START_H, EXAM_START_M and the paper length come from data.js */
-const DEFAULT_PAPER_MINUTES = 90;
+/* the slot hours come from data.js: 10:00 AM to 12:00 Noon */
 
 let lastDay = null;
 let wakeLock = null;
@@ -32,13 +31,19 @@ function writePrefs(patch) {
 }
 
 /* ---------- exam timing ---------- */
-/* A paper starts at 10:00 AM and runs its own length: 1 hour 30 minutes for
-   these revisionary tests, so it ends at 11:30 AM. */
+/* The paper sits in the college's 10:00 AM to 12:00 Noon slot; the paper itself
+   is 1 hour 30 minutes, but the countdown follows the slot. */
 function paperWindow(exam) {
   const p = String(exam.date).split("-").map(Number);
-  const start = new Date(p[0], p[1] - 1, p[2], EXAM_START_H, EXAM_START_M, 0, 0);
-  const minutes = Number(exam.minutes) || DEFAULT_PAPER_MINUTES;
-  return { start: start, end: new Date(start.getTime() + minutes * 60000) };
+  return {
+    start: new Date(p[0], p[1] - 1, p[2], EXAM_START_H, EXAM_START_M, 0, 0),
+    end: new Date(p[0], p[1] - 1, p[2], EXAM_END_H, 0, 0, 0)
+  };
+}
+
+/* noon reads as "12:00 Noon" everywhere else on the site */
+function slotEndLabel(d) {
+  return d.getHours() === 12 && d.getMinutes() === 0 ? "12:00 Noon" : fmtTime12(d);
 }
 
 /* The paper to count down to: the next one starting, or the one being
@@ -106,7 +111,7 @@ function renderCountdown() {
   if (target.live) {
     eyebrow.textContent = "Paper in progress";
     paper.textContent = target.exam.subject;
-    when.textContent = "ends " + fmtTime12(target.end);
+    when.textContent = "ends " + slotEndLabel(target.end);
   } else {
     eyebrow.textContent = left.days === 0 ? "Paper today" : "Next paper";
     paper.textContent = target.exam.subject;
