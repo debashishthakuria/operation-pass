@@ -191,19 +191,189 @@ function normalize(raw) {
 }
 
 /* ---------- persistence ---------- */
-/* The plan as it shipped before the 16 December fever day. If his saved copy
-   is still exactly this, untouched, it is safe to swap in the reworked week. */
-const OLD_PLAN_SIG = "2026-12-16|chem|Biomolecules\n2026-12-16|chem|d- and f-Block Elements\n2026-12-16|math|Matrices: types, operations, multiplication and transpose\n2026-12-16|phys|Ray Optics: mirror formula and refraction\n2026-12-17|chem|Chemical Kinetics\n2026-12-17|chem|Coordination Compounds\n2026-12-17|math|Determinants\n2026-12-17|math|Minors, cofactors and inverse of matrices\n2026-12-17|phys|Ray Optics: lenses and optical instruments\n2026-12-18|chem|Solutions\n2026-12-18|math|Application of Derivatives\n2026-12-18|math|Continuity and Differentiability\n2026-12-18|phys|Semiconductor Electronics\n2026-12-19|chem|Basic organic chemistry\n2026-12-19|chem|Chemical Kinetics revision\n2026-12-19|chem|Electrochemistry\n2026-12-19|math|Application of Derivatives practice\n2026-12-19|math|Vectors and 3D Geometry\n2026-12-19|phys|Atoms and Nuclei\n2026-12-19|phys|Dual Nature\n2026-12-20|chem|Coordination Compounds revision\n2026-12-20|chem|Organic chemistry: important reactions\n2026-12-20|chem|d- and f-Block revision\n2026-12-20|math|Integrals: basic formulas\n2026-12-20|math|Linear Programming\n2026-12-20|math|Probability\n2026-12-20|phys|Current Electricity\n2026-12-20|phys|Electromagnetic Waves\n2026-12-21|eng|Grammar\n2026-12-21|eng|One practice paper\n2026-12-21|eng|Prescribed poetry\n2026-12-21|eng|Prescribed prose chapters\n2026-12-21|eng|Reading comprehension\n2026-12-21|eng|Writing section\n2026-12-22|math|Application of Integrals\n2026-12-22|math|Differential Equations\n2026-12-22|math|Integrals\n2026-12-23|chem|Chemical Kinetics numericals\n2026-12-23|chem|Electrochemistry\n2026-12-23|chem|Solutions revision\n2026-12-24|alteng|Read all prescribed prose chapters\n2026-12-25|alteng|Conversational comprehension\n2026-12-25|alteng|Essay writing\n2026-12-25|alteng|Grammar: Common Errors\n2026-12-25|alteng|Grammar: Question Tags\n2026-12-25|alteng|Poetry: Because I Could Not Stop for Death\n2026-12-25|alteng|Poetry: Night of the Scorpion\n2026-12-25|alteng|Poetry: Ozymandias of Egypt\n2026-12-25|alteng|Poetry: Strange Meeting\n2026-12-25|alteng|Poetry: The Lake Isle of Innisfree\n2026-12-25|alteng|Poetry: The Solitude of Alexander Selkirk\n2026-12-25|alteng|Prose: A Cup of Tea\n2026-12-25|alteng|Prose: Bina Kutir\n2026-12-25|alteng|Prose: The Martyr's Corner\n2026-12-25|alteng|Prose: The Verger\n2026-12-25|alteng|Prose: The Voyage\n2026-12-26|cs|Start Computer Science preparation\n2026-12-27|cs|Complete CS syllabus\n2026-12-27|cs|Definitions and theory\n2026-12-27|cs|One practice paper\n2026-12-27|cs|Output-based questions\n2026-12-27|cs|Programming\n2026-12-27|cs|SQL / programming exercises\n2026-12-28|phys|Current Electricity\n2026-12-28|phys|Electrostatics\n2026-12-28|phys|Important formulas\n2026-12-29|phys|Atoms and Nuclei\n2026-12-29|phys|Current Electricity\n2026-12-29|phys|Dual Nature\n2026-12-29|phys|EMI and AC\n2026-12-29|phys|Electromagnetic Waves\n2026-12-29|phys|Electrostatics\n2026-12-29|phys|Magnetism\n2026-12-29|phys|Ray Optics\n2026-12-29|phys|Semiconductor Electronics\n2026-12-29|phys|Wave Optics";
+/* The plans this app has shipped before. A saved copy that is exactly one of
+   these is ours to replace; anything else is his edit and is left alone. */
+const OLD_PLAN_SIGS = [
+  /* the plan as first built, before the 16 December fever day */
+  "2026-12-16|chem|Biomolecules\n" +
+  "2026-12-16|chem|d- and f-Block Elements\n" +
+  "2026-12-16|math|Matrices: types, operations, multiplication and transpose\n" +
+  "2026-12-16|phys|Ray Optics: mirror formula and refraction\n" +
+  "2026-12-17|chem|Chemical Kinetics\n" +
+  "2026-12-17|chem|Coordination Compounds\n" +
+  "2026-12-17|math|Determinants\n" +
+  "2026-12-17|math|Minors, cofactors and inverse of matrices\n" +
+  "2026-12-17|phys|Ray Optics: lenses and optical instruments\n" +
+  "2026-12-18|chem|Solutions\n" +
+  "2026-12-18|math|Application of Derivatives\n" +
+  "2026-12-18|math|Continuity and Differentiability\n" +
+  "2026-12-18|phys|Semiconductor Electronics\n" +
+  "2026-12-19|chem|Basic organic chemistry\n" +
+  "2026-12-19|chem|Chemical Kinetics revision\n" +
+  "2026-12-19|chem|Electrochemistry\n" +
+  "2026-12-19|math|Application of Derivatives practice\n" +
+  "2026-12-19|math|Vectors and 3D Geometry\n" +
+  "2026-12-19|phys|Atoms and Nuclei\n" +
+  "2026-12-19|phys|Dual Nature\n" +
+  "2026-12-20|chem|Coordination Compounds revision\n" +
+  "2026-12-20|chem|Organic chemistry: important reactions\n" +
+  "2026-12-20|chem|d- and f-Block revision\n" +
+  "2026-12-20|math|Integrals: basic formulas\n" +
+  "2026-12-20|math|Linear Programming\n" +
+  "2026-12-20|math|Probability\n" +
+  "2026-12-20|phys|Current Electricity\n" +
+  "2026-12-20|phys|Electromagnetic Waves\n" +
+  "2026-12-21|eng|Grammar\n" +
+  "2026-12-21|eng|One practice paper\n" +
+  "2026-12-21|eng|Prescribed poetry\n" +
+  "2026-12-21|eng|Prescribed prose chapters\n" +
+  "2026-12-21|eng|Reading comprehension\n" +
+  "2026-12-21|eng|Writing section\n" +
+  "2026-12-22|math|Application of Integrals\n" +
+  "2026-12-22|math|Differential Equations\n" +
+  "2026-12-22|math|Integrals\n" +
+  "2026-12-23|chem|Chemical Kinetics numericals\n" +
+  "2026-12-23|chem|Electrochemistry\n" +
+  "2026-12-23|chem|Solutions revision\n" +
+  "2026-12-24|alteng|Read all prescribed prose chapters\n" +
+  "2026-12-25|alteng|Conversational comprehension\n" +
+  "2026-12-25|alteng|Essay writing\n" +
+  "2026-12-25|alteng|Grammar: Common Errors\n" +
+  "2026-12-25|alteng|Grammar: Question Tags\n" +
+  "2026-12-25|alteng|Poetry: Because I Could Not Stop for Death\n" +
+  "2026-12-25|alteng|Poetry: Night of the Scorpion\n" +
+  "2026-12-25|alteng|Poetry: Ozymandias of Egypt\n" +
+  "2026-12-25|alteng|Poetry: Strange Meeting\n" +
+  "2026-12-25|alteng|Poetry: The Lake Isle of Innisfree\n" +
+  "2026-12-25|alteng|Poetry: The Solitude of Alexander Selkirk\n" +
+  "2026-12-25|alteng|Prose: A Cup of Tea\n" +
+  "2026-12-25|alteng|Prose: Bina Kutir\n" +
+  "2026-12-25|alteng|Prose: The Martyr's Corner\n" +
+  "2026-12-25|alteng|Prose: The Verger\n" +
+  "2026-12-25|alteng|Prose: The Voyage\n" +
+  "2026-12-26|cs|Start Computer Science preparation\n" +
+  "2026-12-27|cs|Complete CS syllabus\n" +
+  "2026-12-27|cs|Definitions and theory\n" +
+  "2026-12-27|cs|One practice paper\n" +
+  "2026-12-27|cs|Output-based questions\n" +
+  "2026-12-27|cs|Programming\n" +
+  "2026-12-27|cs|SQL / programming exercises\n" +
+  "2026-12-28|phys|Current Electricity\n" +
+  "2026-12-28|phys|Electrostatics\n" +
+  "2026-12-28|phys|Important formulas\n" +
+  "2026-12-29|phys|Atoms and Nuclei\n" +
+  "2026-12-29|phys|Current Electricity\n" +
+  "2026-12-29|phys|Dual Nature\n" +
+  "2026-12-29|phys|EMI and AC\n" +
+  "2026-12-29|phys|Electromagnetic Waves\n" +
+  "2026-12-29|phys|Electrostatics\n" +
+  "2026-12-29|phys|Magnetism\n" +
+  "2026-12-29|phys|Ray Optics\n" +
+  "2026-12-29|phys|Semiconductor Electronics\n" +
+  "2026-12-29|phys|Wave Optics",
+
+  /* the plan after the 17 December rework */
+  "2026-12-16|chem|Biomolecules\n" +
+  "2026-12-16|chem|d- and f-Block Elements\n" +
+  "2026-12-16|math|Matrices: types, operations, multiplication and transpose\n" +
+  "2026-12-16|phys|Ray Optics: mirror formula and refraction\n" +
+  "2026-12-17|chem|Biomolecules\n" +
+  "2026-12-17|chem|Coordination Compounds\n" +
+  "2026-12-17|eng|Prescribed prose: 30 to 40 minutes\n" +
+  "2026-12-17|math|Matrices: types, operations, multiplication and transpose\n" +
+  "2026-12-17|phys|Ray Optics: mirror formula and refraction\n" +
+  "2026-12-18|chem|Chemical Kinetics\n" +
+  "2026-12-18|chem|Solutions\n" +
+  "2026-12-18|eng|Prescribed prose: 30 to 40 minutes\n" +
+  "2026-12-18|math|Determinants\n" +
+  "2026-12-18|math|Minors, cofactors and inverse of matrices\n" +
+  "2026-12-18|phys|Ray Optics: lenses and optical instruments\n" +
+  "2026-12-19|chem|Electrochemistry\n" +
+  "2026-12-19|chem|d- and f-Block Elements\n" +
+  "2026-12-19|eng|Prescribed poetry: 30 to 40 minutes\n" +
+  "2026-12-19|math|Application of Derivatives, formulas first\n" +
+  "2026-12-19|math|Continuity and Differentiability\n" +
+  "2026-12-19|phys|Semiconductor Electronics\n" +
+  "2026-12-20|chem|Basic organic chemistry\n" +
+  "2026-12-20|chem|Important organic reactions\n" +
+  "2026-12-20|chem|Quick revision: Coordination Compounds and d- and f-Block\n" +
+  "2026-12-20|eng|Writing skills and grammar: 30 to 40 minutes\n" +
+  "2026-12-20|math|Linear Programming\n" +
+  "2026-12-20|math|Probability\n" +
+  "2026-12-20|math|Vectors and 3D Geometry, formulas first\n" +
+  "2026-12-20|phys|Atoms and Nuclei\n" +
+  "2026-12-20|phys|Dual Nature of Matter\n" +
+  "2026-12-21|eng|Grammar\n" +
+  "2026-12-21|eng|One practice paper\n" +
+  "2026-12-21|eng|Prescribed poetry\n" +
+  "2026-12-21|eng|Prescribed prose chapters\n" +
+  "2026-12-21|eng|Reading comprehension\n" +
+  "2026-12-21|eng|Writing section\n" +
+  "2026-12-22|math|30 minute revision: Matrices and Determinants\n" +
+  "2026-12-22|math|Applications of Integrals\n" +
+  "2026-12-22|math|Differential Equations\n" +
+  "2026-12-22|math|Integrals\n" +
+  "2026-12-23|chem|Chemical Kinetics numericals\n" +
+  "2026-12-23|chem|Electrochemistry\n" +
+  "2026-12-23|chem|Solutions revision\n" +
+  "2026-12-24|alteng|Read all prescribed prose chapters\n" +
+  "2026-12-25|alteng|Conversational comprehension\n" +
+  "2026-12-25|alteng|Essay writing\n" +
+  "2026-12-25|alteng|Grammar: Common Errors\n" +
+  "2026-12-25|alteng|Grammar: Question Tags\n" +
+  "2026-12-25|alteng|Poetry: Because I Could Not Stop for Death\n" +
+  "2026-12-25|alteng|Poetry: Night of the Scorpion\n" +
+  "2026-12-25|alteng|Poetry: Ozymandias of Egypt\n" +
+  "2026-12-25|alteng|Poetry: Strange Meeting\n" +
+  "2026-12-25|alteng|Poetry: The Lake Isle of Innisfree\n" +
+  "2026-12-25|alteng|Poetry: The Solitude of Alexander Selkirk\n" +
+  "2026-12-25|alteng|Prose: A Cup of Tea\n" +
+  "2026-12-25|alteng|Prose: Bina Kutir\n" +
+  "2026-12-25|alteng|Prose: The Martyr's Corner\n" +
+  "2026-12-25|alteng|Prose: The Verger\n" +
+  "2026-12-25|alteng|Prose: The Voyage\n" +
+  "2026-12-26|cs|Start Computer Science preparation\n" +
+  "2026-12-27|cs|Complete CS syllabus\n" +
+  "2026-12-27|cs|Definitions and theory\n" +
+  "2026-12-27|cs|One practice paper\n" +
+  "2026-12-27|cs|Output-based questions\n" +
+  "2026-12-27|cs|Programming\n" +
+  "2026-12-27|cs|SQL / programming exercises\n" +
+  "2026-12-28|phys|Current Electricity\n" +
+  "2026-12-28|phys|Electrostatics\n" +
+  "2026-12-28|phys|Important formulas\n" +
+  "2026-12-29|phys|Atoms and Nuclei\n" +
+  "2026-12-29|phys|Current Electricity\n" +
+  "2026-12-29|phys|Dual Nature\n" +
+  "2026-12-29|phys|EMI and AC\n" +
+  "2026-12-29|phys|Electromagnetic Waves\n" +
+  "2026-12-29|phys|Electrostatics\n" +
+  "2026-12-29|phys|Magnetism\n" +
+  "2026-12-29|phys|Ray Optics\n" +
+  "2026-12-29|phys|Semiconductor Electronics\n" +
+  "2026-12-29|phys|Wave Optics"
+];
 
 function planSignature(tasks) {
   return tasks.map(function (t) { return t.date + "|" + t.subject + "|" + t.text; }).sort().join("\n");
 }
 
+function taskKey(t) {
+  return t.date + "|" + t.subject + "|" + t.text;
+}
+
+/* A reworked plan replaces the task list, but a task that survives into the new
+   week keeps its tick, so nothing he has already done is lost. Sessions and
+   focus minutes are never touched. */
 function migratePlan(state) {
   if (state.planVersion === PLAN_VERSION) return state;
-  const untouched = state.tasks.every(function (t) { return !t.done && !t.postponed; });
-  if (untouched && planSignature(state.tasks) === OLD_PLAN_SIG) {
-    state.tasks = defaultState().tasks;
+  if (OLD_PLAN_SIGS.indexOf(planSignature(state.tasks)) !== -1) {
+    const done = {};
+    state.tasks.forEach(function (t) { if (t.done) done[taskKey(t)] = true; });
+    state.tasks = defaultState().tasks.map(function (t) {
+      if (done[taskKey(t)]) t.done = true;
+      return t;
+    });
     state.planMigrated = true;
   }
   state.planVersion = PLAN_VERSION;
@@ -306,6 +476,8 @@ function examRows() {
       return {
         date: e.date,
         subject: e.subject,
+        marks: e.marks,
+        minutes: e.minutes,
         diff: diff,
         status: diff < 0 ? "done" : diff === 0 ? "today" : "upcoming"
       };

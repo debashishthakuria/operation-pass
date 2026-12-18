@@ -114,7 +114,7 @@ function openSettings() {
     '<div class="setting-row"><div class="s-copy"><strong>T-minus wall display</strong>' +
     "<span>An always-on page for a tablet: countdown, clock, overall stats and today's routine.</span></div>" +
     '<a class="btn" href="tminus.html" target="_blank" rel="noopener">Open</a></div>' +
-    '<div class="setting-row"><div class="s-copy"><strong>Session</strong><span>2026–27 · all exams 10:00 AM – 12:00 Noon</span></div></div>',
+    '<div class="setting-row"><div class="s-copy"><strong>Session</strong><span>2026–27 · every paper 35 marks, 1 hr 30 min, 10:00 AM – 11:30 AM</span></div></div>',
     '<button class="btn btn-primary" type="button" data-action="close-modal">Done</button>'
   );
   if (window.OPSync) window.OPSync.paint();
@@ -419,6 +419,9 @@ function onKeydown(e) {
 /* ---------- boot ---------- */
 function init() {
   app.state = loadState();
+  /* a reworked plan that replaced the saved one is written back at once, so a
+     reload before the first tick still shows the new week */
+  if (app.state.planMigrated) saveState();
   lastDay = todayKey();
   renderAll();
   resumeTimer();

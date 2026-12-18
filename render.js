@@ -24,7 +24,8 @@ function renderHeader() {
 function tickClock() {
   const el = $("#topClock");
   if (!el) return;
-  el.textContent = fmtTime12(new Date(), true);
+  /* a phone's header has no room for seconds, so it shows hours and minutes */
+  el.textContent = fmtTime12(new Date(), window.innerWidth >= 520);
 }
 
 /* ---------- dashboard ---------- */
@@ -58,6 +59,11 @@ function renderDashboard() {
     tag.textContent = "Complete";
     tag.className = "tag tag-accent";
   }
+
+  const timeCell = document.getElementById("nextExamTime");
+  if (timeCell) timeCell.textContent = EXAM_TIME;
+  const paperCell = document.getElementById("nextExamPaper");
+  if (paperCell) paperCell.textContent = EXAM_PAPER;
 
   $("#syllabusPct").textContent = o.pct + "%";
   $("#syllabusBar").style.width = o.pct + "%";
@@ -112,6 +118,7 @@ function renderDashboard() {
     return '<tr class="' + cls + '">' +
       '<td class="cell-date">' + fmtMedium(r.date) + "</td>" +
       '<td class="cell-subject">' + esc(r.subject) + "</td>" +
+      '<td class="cell-marks mono">' + (r.marks || "—") + "</td>" +
       '<td class="cell-status">' + status + "</td></tr>";
   }).join("");
 }

@@ -3,6 +3,11 @@
 A personal exam preparation dashboard for H.S. 2nd Year (session 2026–27), built for the
 Revisionary / Pre-Board test window of 16–29 December 2026.
 
+Every paper is **35 marks in 1 hour 30 minutes** (10:00 AM to 11:30 AM). That is not a board
+paper, so from 18 December the plan is a triage: formulas, definitions, standard questions and
+the topics that always turn up, not full-syllabus grinding. 16 and 17 December were lost to
+fever and stay on the plan unticked rather than being erased.
+
 Prepare. Execute. Pass.
 
 ## What it does

@@ -3,19 +3,26 @@
    Exam schedule, subjects, chapters, and the initial plan.
    ============================================================ */
 
-/* Examinations — 10:00 AM to 12:00 Noon.
+/* Examinations — the revisionary tests are 35 marks in 1 hour 30 minutes,
+   starting at 10:00 AM, so each paper runs 10:00 AM to 11:30 AM.
    PCM-CS stream: English, Mathematics, Chemistry, Alternative English,
    Computer Science, Physics. */
-const EXAMS = [
-  { date: "2026-12-22", subject: "English" },
-  { date: "2026-12-23", subject: "Mathematics" },
-  { date: "2026-12-24", subject: "Chemistry" },
-  { date: "2026-12-26", subject: "Alternative English" },
-  { date: "2026-12-28", subject: "Computer Science" },
-  { date: "2026-12-29", subject: "Physics" }
-];
+const EXAM_MARKS = 35;
+const EXAM_MINUTES = 90;
+const EXAM_START_H = 10;
+const EXAM_START_M = 0;
+const EXAM_TIME = "10:00 AM – 11:30 AM";
+const EXAM_LENGTH = "1 hr 30 min";
+const EXAM_PAPER = EXAM_MARKS + " marks · " + EXAM_LENGTH;
 
-const EXAM_TIME = "10:00 AM – 12:00 Noon";
+const EXAMS = [
+  { date: "2026-12-22", subject: "English", marks: EXAM_MARKS, minutes: EXAM_MINUTES },
+  { date: "2026-12-23", subject: "Mathematics", marks: EXAM_MARKS, minutes: EXAM_MINUTES },
+  { date: "2026-12-24", subject: "Chemistry", marks: EXAM_MARKS, minutes: EXAM_MINUTES },
+  { date: "2026-12-26", subject: "Alternative English", marks: EXAM_MARKS, minutes: EXAM_MINUTES },
+  { date: "2026-12-28", subject: "Computer Science", marks: EXAM_MARKS, minutes: EXAM_MINUTES },
+  { date: "2026-12-29", subject: "Physics", marks: EXAM_MARKS, minutes: EXAM_MINUTES }
+];
 
 /* Six subjects. priority drives the badge on each subject page. */
 const SUBJECTS = [
@@ -148,9 +155,14 @@ const SUBJECTS = [
 const SUBJECT_BY_ID = {};
 SUBJECTS.forEach(function (s) { SUBJECT_BY_ID[s.id] = s; });
 
-/* The initial preparation plan, 16 – 29 December.
-   Tuple: [date, subjectId, task] */
-const PLAN_VERSION = 2;
+/* The preparation plan, 16 – 29 December.
+   Tuple: [date, subjectId, task, flags?]
+
+   16 and 17 December stay exactly as they were. Both were lost to fever, and
+   they stay on the plan unticked rather than being erased.
+   From 18 December the plan is rebuilt for 35-mark, 90-minute papers: formulas,
+   definitions and standard questions, not the whole syllabus. */
+const PLAN_VERSION = 3;
 
 const PLAN_TASKS = [
   ["2026-12-16", "math", "Matrices: types, operations, multiplication and transpose"],
@@ -164,45 +176,39 @@ const PLAN_TASKS = [
   ["2026-12-17", "phys", "Ray Optics: mirror formula and refraction", { carried: "2026-12-16" }],
   ["2026-12-17", "eng", "Prescribed prose: 30 to 40 minutes", { optional: true }],
 
-  ["2026-12-18", "math", "Determinants"],
-  ["2026-12-18", "math", "Minors, cofactors and inverse of matrices"],
-  ["2026-12-18", "chem", "Chemical Kinetics", { carried: "2026-12-16" }],
-  ["2026-12-18", "chem", "Solutions"],
-  ["2026-12-18", "phys", "Ray Optics: lenses and optical instruments"],
-  ["2026-12-18", "eng", "Prescribed prose: 30 to 40 minutes", { optional: true }],
+  ["2026-12-18", "math", "Matrices and Determinants: formula sheet plus three standard sums"],
+  ["2026-12-18", "chem", "Biomolecules: definitions and short answers"],
+  ["2026-12-18", "phys", "Ray Optics: mirror and lens formula, one numerical each"],
+  ["2026-12-18", "eng", "Prescribed prose: 30 minutes", { optional: true }],
 
-  ["2026-12-19", "math", "Continuity and Differentiability"],
-  ["2026-12-19", "math", "Application of Derivatives, formulas first"],
-  ["2026-12-19", "chem", "d- and f-Block Elements", { carried: "2026-12-16" }],
-  ["2026-12-19", "chem", "Electrochemistry"],
-  ["2026-12-19", "phys", "Semiconductor Electronics"],
-  ["2026-12-19", "eng", "Prescribed poetry: 30 to 40 minutes", { optional: true }],
+  ["2026-12-19", "math", "Continuity and Differentiability: formulas and two standard questions"],
+  ["2026-12-19", "math", "Application of Derivatives: formulas and two standard questions"],
+  ["2026-12-19", "chem", "Solutions numericals: molarity, molality, mole fraction"],
+  ["2026-12-19", "chem", "Chemical Kinetics: rate, order, half-life"],
+  ["2026-12-19", "phys", "Semiconductor Electronics: diode, rectifier, transistor basics"],
+  ["2026-12-19", "eng", "Prescribed poetry: 30 minutes", { optional: true }],
 
-  ["2026-12-20", "math", "Linear Programming"],
-  ["2026-12-20", "math", "Probability"],
-  ["2026-12-20", "math", "Vectors and 3D Geometry, formulas first"],
-  ["2026-12-20", "chem", "Basic organic chemistry"],
-  ["2026-12-20", "chem", "Important organic reactions"],
-  ["2026-12-20", "chem", "Quick revision: Coordination Compounds and d- and f-Block"],
-  ["2026-12-20", "phys", "Dual Nature of Matter"],
-  ["2026-12-20", "phys", "Atoms and Nuclei"],
-  ["2026-12-20", "eng", "Writing skills and grammar: 30 to 40 minutes", { optional: true }],
+  ["2026-12-20", "math", "Integrals: standard formula list plus three sums"],
+  ["2026-12-20", "math", "Linear Programming: one solved example"],
+  ["2026-12-20", "chem", "Electrochemistry: Nernst equation, conductance"],
+  ["2026-12-20", "chem", "Coordination Compounds: nomenclature, bonding basics"],
+  ["2026-12-20", "phys", "Dual Nature of Matter, Atoms and Nuclei: formulas and two numericals"],
+  ["2026-12-20", "eng", "Writing skills and grammar: 30 minutes", { optional: true }],
 
-  ["2026-12-21", "eng", "Prescribed prose chapters"],
-  ["2026-12-21", "eng", "Prescribed poetry"],
-  ["2026-12-21", "eng", "Writing section"],
-  ["2026-12-21", "eng", "Grammar"],
-  ["2026-12-21", "eng", "Reading comprehension"],
-  ["2026-12-21", "eng", "One practice paper"],
+  ["2026-12-21", "eng", "Prescribed prose: skim and key questions"],
+  ["2026-12-21", "eng", "Prescribed poetry: themes and key lines"],
+  ["2026-12-21", "eng", "Writing section: notice, report, letter, one each"],
+  ["2026-12-21", "eng", "Grammar: common errors, question tags"],
+  ["2026-12-21", "eng", "Reading comprehension: one passage"],
+  ["2026-12-21", "eng", "One full 35-mark practice paper in 90 minutes"],
 
-  ["2026-12-22", "math", "Integrals"],
-  ["2026-12-22", "math", "Applications of Integrals"],
-  ["2026-12-22", "math", "Differential Equations"],
-  ["2026-12-22", "math", "30 minute revision: Matrices and Determinants"],
+  ["2026-12-22", "math", "Vectors and 3D Geometry: formulas"],
+  ["2026-12-22", "math", "Probability"],
+  ["2026-12-22", "math", "Quick revision: Matrices and Determinants"],
 
-  ["2026-12-23", "chem", "Electrochemistry"],
-  ["2026-12-23", "chem", "Solutions revision"],
-  ["2026-12-23", "chem", "Chemical Kinetics numericals"],
+  ["2026-12-23", "chem", "d- and f-Block Elements"],
+  ["2026-12-23", "chem", "Basic organic chemistry"],
+  ["2026-12-23", "chem", "Chemical Kinetics numericals again"],
 
   ["2026-12-24", "alteng", "Read all prescribed prose chapters"],
 
@@ -250,15 +256,16 @@ const PLAN_TASKS = [
 /* Day-level notes for the planner, keyed by date. */
 const DAY_NOTES = {
   "2026-12-16": "Day one. Start with Matrices: everything later builds on it.",
+  "2026-12-18": "Start at 1 PM. 16 and 17 were lost to fever; this week takes only what a 35-mark paper asks.",
   "2026-12-21": "English only. Exam tomorrow, so nothing else today.",
-  "2026-12-22": "English exam 10–12. Mathematics resumes in the afternoon.",
-  "2026-12-23": "Mathematics exam 10–12. Chemistry in the afternoon.",
-  "2026-12-24": "Chemistry exam 10–12. Read Alternative English prose tonight.",
+  "2026-12-22": "English exam 10–11:30. Mathematics resumes in the afternoon.",
+  "2026-12-23": "Mathematics exam 10–11:30. Chemistry in the afternoon.",
+  "2026-12-24": "Chemistry exam 10–11:30. Read Alternative English prose tonight.",
   "2026-12-25": "Alternative English only. Exam tomorrow.",
-  "2026-12-26": "Alternative English exam 10–12. Computer Science starts after.",
+  "2026-12-26": "Alternative English exam 10–11:30. Computer Science starts after.",
   "2026-12-27": "Computer Science day. Whole syllabus in one sitting.",
-  "2026-12-28": "Computer Science exam 10–12. Physics after.",
-  "2026-12-29": "Physics exam 10–12. Last paper. Morning revision only."
+  "2026-12-28": "Computer Science exam 10–11:30. Physics after.",
+  "2026-12-29": "Physics exam 10–11:30. Last paper. Morning revision only."
 };
 
 const STAGES = [

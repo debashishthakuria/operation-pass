@@ -5,8 +5,8 @@
    ============================================================ */
 
 const PREF_KEY = "operation-pass:tminus-prefs";
-const EXAM_START_H = 10;
-const EXAM_END_H = 12;
+/* EXAM_START_H, EXAM_START_M and the paper length come from data.js */
+const DEFAULT_PAPER_MINUTES = 90;
 
 let lastDay = null;
 let wakeLock = null;
@@ -32,23 +32,24 @@ function writePrefs(patch) {
 }
 
 /* ---------- exam timing ---------- */
+/* A paper starts at 10:00 AM and runs its own length: 1 hour 30 minutes for
+   these revisionary tests, so it ends at 11:30 AM. */
 function paperWindow(exam) {
   const p = String(exam.date).split("-").map(Number);
-  return {
-    start: new Date(p[0], p[1] - 1, p[2], EXAM_START_H, 0, 0, 0),
-    end: new Date(p[0], p[1] - 1, p[2], EXAM_END_H, 0, 0, 0)
-  };
+  const start = new Date(p[0], p[1] - 1, p[2], EXAM_START_H, EXAM_START_M, 0, 0);
+  const minutes = Number(exam.minutes) || DEFAULT_PAPER_MINUTES;
+  return { start: start, end: new Date(start.getTime() + minutes * 60000) };
 }
 
 /* The paper to count down to: the next one starting, or the one being
-   written right now (then the countdown runs to 12:00). */
+   written right now (then the countdown runs to the end of that paper). */
 function countdownTarget() {
   const now = Date.now();
   const exams = EXAMS.slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; });
   for (let i = 0; i < exams.length; i++) {
     const w = paperWindow(exams[i]);
-    if (now < w.start.getTime()) return { exam: exams[i], target: w.start, live: false, end: w.end };
-    if (now < w.end.getTime()) return { exam: exams[i], target: w.end, live: true, end: w.end };
+    if (now < w.start.getTime()) return { exam: exams[i], target: w.start, live: false, start: w.start, end: w.end };
+    if (now < w.end.getTime()) return { exam: exams[i], target: w.end, live: true, start: w.start, end: w.end };
   }
   return null;
 }
@@ -105,11 +106,11 @@ function renderCountdown() {
   if (target.live) {
     eyebrow.textContent = "Paper in progress";
     paper.textContent = target.exam.subject;
-    when.textContent = "ends 12:00 Noon";
+    when.textContent = "ends " + fmtTime12(target.end);
   } else {
     eyebrow.textContent = left.days === 0 ? "Paper today" : "Next paper";
     paper.textContent = target.exam.subject;
-    when.textContent = fmtMedium(target.exam.date) + " · 10:00 AM";
+    when.textContent = fmtMedium(target.exam.date) + " · " + fmtTime12(target.start);
   }
 }
 

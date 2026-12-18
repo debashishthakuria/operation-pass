@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-build="20261217-0403">
+<html lang="en" data-build="20261218-1300">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=20261217-0403" />
+<link rel="stylesheet" href="styles.css?v=20261218-1300" />
 <script>
 /* always load the current build: if the deployed stamp is newer than the
    one baked into this page, fetch the page again once. */
@@ -125,7 +125,8 @@ if ("serviceWorker" in navigator) {
           <h3 class="next-exam-name" id="nextExamName">—</h3>
           <dl class="kv">
             <div><dt>Date</dt><dd class="mono" id="nextExamDate">—</dd></div>
-            <div><dt>Time</dt><dd class="mono">10:00 AM – 12:00 Noon</dd></div>
+            <div><dt>Time</dt><dd class="mono" id="nextExamTime">10:00 AM – 11:30 AM</dd></div>
+            <div><dt>Paper</dt><dd class="mono" id="nextExamPaper">35 marks · 1 hr 30 min</dd></div>
           </dl>
           <div class="progress">
             <div class="progress-head"><span>Syllabus completion</span><span class="mono" id="syllabusPct">0%</span></div>
@@ -157,12 +158,12 @@ if ("serviceWorker" in navigator) {
       <section class="section">
         <header class="section-head">
           <h3>Examination schedule</h3>
-          <p class="section-sub">All examinations 10:00 AM – 12:00 Noon</p>
+          <p class="section-sub">Every paper: 35 marks, 1 hour 30 minutes, 10:00 AM – 11:30 AM</p>
         </header>
         <div class="table-wrap">
           <table class="schedule">
             <thead>
-              <tr><th scope="col">Date</th><th scope="col">Subject</th><th scope="col">Status</th></tr>
+              <tr><th scope="col">Date</th><th scope="col">Subject</th><th scope="col">Marks</th><th scope="col">Status</th></tr>
             </thead>
             <tbody id="scheduleBody"></tbody>
           </table>
@@ -174,7 +175,7 @@ if ("serviceWorker" in navigator) {
     <section class="view" id="view-plan">
       <header class="section-head">
         <h2>Daily plan</h2>
-        <p class="section-sub">16 – 29 December 2026. Tick what you finish, postpone what you can't.</p>
+        <p class="section-sub">16 – 29 December 2026 · 35 marks and 1 hour 30 minutes a paper. Tick what you finish, postpone what you can't.</p>
       </header>
 
       <div class="notice notice-warn" id="planNotice">
@@ -303,11 +304,11 @@ if ("serviceWorker" in navigator) {
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="data.js?v=20261217-0403"></script>
-<script src="app.js?v=20261217-0403"></script>
-<script src="render.js?v=20261217-0403"></script>
-<script src="ui.js?v=20261217-0403"></script>
-<script src="sync-core.js?v=20261217-0403"></script>
-<script type="module" src="sync.js?v=20261217-0403"></script>
+<script src="data.js?v=20261218-1300"></script>
+<script src="app.js?v=20261218-1300"></script>
+<script src="render.js?v=20261218-1300"></script>
+<script src="ui.js?v=20261218-1300"></script>
+<script src="sync-core.js?v=20261218-1300"></script>
+<script type="module" src="sync.js?v=20261218-1300"></script>
 </body>
 </html>
